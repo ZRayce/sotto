@@ -1,0 +1,22 @@
+{
+  "name": "sotto",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Sotto v3.1: lightweight Rust + Tauri v2 call companion with Grounded Local/Cloud AI, anti-hallucination Whisper/Speech notes, cross-platform CI releases, optional Docker AI backend, and download landing page.",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "check": "powershell -ExecutionPolicy Bypass -File scripts/setup-check.ps1",
+    "site": "docker compose up --build -d web",
+    "site:stop": "docker compose down"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-global-shortcut": "^2.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sotto</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="anim-spring">
+  <!-- Browser preview backdrop (hidden in native Tauri window) -->
+  <div class="preview-backdrop" id="previewBackdrop" aria-hidden="true">
+    <div class="preview-orb preview-orb-1"></div>
+    <div class="preview-orb preview-orb-2"></div>
+    <div class="preview-orb preview-orb-3"></div>
+    <div class="preview-mock-card">
+      <div class="mock-line w-40"></div>
+      <div class="mock-line w-75"></div>
+      <div class="mock-line w-60"></div>
+      <div class="mock-grid">
+        <div class="mock-tile"></div>
+        <div class="mock-tile"></div>
+      </div>
+    </div>
+    <div class="preview-hud-bar" id="previewHudBar">
+      <img src="assets/sotto-mark.svg" alt="Sotto" width="18" height="18">
+      <span>Sotto v3 Preview</span>
+      <button type="button" class="preview-chip" id="backdropToggleBtn">Wallpaper</button>
+      <button type="button" class="preview-chip" id="previewOpenBtn">Open Panel</button>
+    </div>
+  </div>
+
+  <!-- Magnetic edge dock guides (preview mode) -->
+  <div class="dock-guide dock-guide-left" id="dockGuideLeft" aria-hidden="true"></div>
+  <div class="dock-guide dock-guide-right" id="dockGuideRight" aria-hidden="true"></div>
+
+  <!-- Floating Glass Trigger Pill -->
+  <div class="sotto-pill" id="sottoPill" role="button" tabindex="0" aria-label="Open Sotto" title="Click to open, drag to move, double-click to reset">
+    <span class="pill-gloss" aria-hidden="true"></span>
+    <span class="pill-grip" aria-hidden="true">
+      <svg width="9" height="14" viewBox="0 0 10 14" fill="currentColor">
+        <circle cx="2.5" cy="2.5" r="1.15"/><circle cx="7.5" cy="2.5" r="1.15"/>
+        <circle cx="2.5" cy="7" r="1.15"/><circle cx="7.5" cy="7" r="1.15"/>
+        <circle cx="2.5" cy="11.5" r="1.15"/><circle cx="7.5" cy="11.5" r="1.15"/>
+      </svg>
+    </span>
+    <span class="status-dot" id="pillStatusDot"></span>
+    <span class="pill-mic-wave hidden" id="pillMicWave" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="pill-brand" id="pillLabel">Sotto</span>
+    <span class="pill-timer hidden" id="pillTimer">00:00</span>
+    <span class="pill-ai-dot hidden" id="pillAiDot" title="AI reply ready"></span>
+  </div>
+
+  <!-- Expanded Glass Workspace Panel -->
+  <section class="sotto-panel" id="sottoPanel" role="dialog" aria-label="Sotto workspace" aria-hidden="true">
+    <span class="panel-gloss" aria-hidden="true"></span>
+
+    <!-- Calm Header (drag handle) -->
+    <header class="panel-header" id="panelHeader">
+      <div class="header-left">
+        <img src="assets/sotto-mark.svg" alt="" class="brand-mark brand-mark-light" width="24" height="24">
+        <img src="assets/sotto-mark-dark.svg" alt="" class="brand-mark brand-mark-dark" width="24" height="24">
+        <div class="header-meta">
+          <span class="header-title">Sotto</span>
+          <button type="button" class="header-shield no-drag" id="headerShieldBtn" title="Toggle Capture Shield">
+            <span class="status-dot status-dot-sm" id="headerStatusDot"></span>
+            <span id="headerShieldLabel">Shield Ready</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-actions no-drag">
+        <button type="button" class="timer-pill" id="timerToggleBtn" title="Start or pause call timer">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="headerTimerText">00:00</span>
+        </button>
+        <button type="button" class="icon-btn icon-btn-size" id="panelSizeBtn" title="Cycle panel size (Compact / Standard / Wide)" aria-label="Cycle panel size">
+          <span id="panelSizeLabel">M</span>
+        </button>
+        <button type="button" class="icon-btn" id="lockBtn" title="Privacy veil (Ctrl+Shift+L)" aria-label="Lock view">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="collapseBtn" title="Minimize to pill (Esc)" aria-label="Minimize to pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sliding Tab Bar -->
+    <nav class="panel-tabs no-drag" role="tablist" aria-label="Workspace sections">
+      <div class="tab-thumb" id="tabThumb" aria-hidden="true"></div>
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="notes" data-index="0" id="tabBtnNotes">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        <span>Notes</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="call" data-index="1" id="tabBtnCall">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>Call</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai" data-index="2" id="tabBtnAi">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+        <span>AI</span>
+        <span class="tab-badge hidden" id="aiTabBadge"></span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="settings" data-index="3" id="tabBtnSettings">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.26 1.3.73 1.77.47.47 1.11.73 1.77.73H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>More</span>
+      </button>
+    </nav>
+
+    <!-- Panel Body -->
+    <main class="panel-body no-drag">
+      <!-- ==================== NOTES TAB ==================== -->
+      <div class="tab-view active" id="viewNotes" role="tabpanel" aria-labelledby="tabBtnNotes">
+        <div class="note-toolbar">
+          <div class="note-select-wrap">
+            <select id="noteSelect" class="glass-select" aria-label="Select active note"></select>
+          </div>
+          <button type="button" class="listen-btn" id="listenToggleBtn" title="Toggle voice-to-note listening (Ctrl+Alt+M)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <span id="listenBtnText">Listen</span>
+          </button>
+          <button type="button" class="mini-btn" id="snippetsDrawerBtn" title="Quick snippets">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <div class="menu-anchor">
+            <button type="button" class="mini-btn" id="noteMenuBtn" title="More note actions" aria-haspopup="true" aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+            </button>
+            <div class="popover-menu hidden" id="noteMenu" role="menu">
+              <button type="button" role="menuitem" id="newNoteBtn">New note</button>
+              <button type="button" role="menuitem" id="renameNoteBtn">Rename note</button>
+              <button type="button" role="menuitem" id="timestampBtn">Insert time  (Ctrl+Shift+T)</button>
+              <button type="button" role="menuitem" id="bulletBtn">Insert bullet</button>
+              <div class="menu-sep"></div>
+              <button type="button" role="menuitem" id="copyNoteBtn">Copy note</button>
+              <button type="button" role="menuitem" id="exportNoteBtn">Export Markdown (.md)</button>
+              <button type="button" role="menuitem" id="clearNoteBtn">Clear text</button>
+              <button type="button" role="menuitem" class="danger-text" id="deleteNoteBtn">Delete note</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inline-rename hidden" id="renameRow">
+          <input type="text" id="renameInput" class="glass-input" maxlength="48" placeholder="Note title">
+          <button type="button" class="btn-primary btn-sm" id="renameSaveBtn">Save</button>
+          <button type="button" class="btn-ghost btn-sm" id="renameCancelBtn">Cancel</button>
+        </div>
+
+        <!-- Anti-Hallucination Voice Status Bar -->
+        <div class="voice-bar hidden" id="voiceBar" aria-live="polite">
+          <span class="vad-dot" id="vadDot" title="Voice activity detector"></span>
+          <div class="level-bars" id="voiceLevelBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="voice-text-col">
+            <div class="voice-meta-line">
+              <span class="voice-engine-tag" id="voiceEngineTag">Live Speech</span>
+              <span class="voice-skip-tag hidden" id="voiceSkipTag">0 noise skipped</span>
+            </div>
+            <span class="voice-interim" id="voiceInterimText">Listening…</span>
+          </div>
+          <button type="button" class="btn-ghost btn-xs" id="voiceStopInlineBtn">Stop</button>
+        </div>
+
+        <!-- Collapsible Snippets Drawer -->
+        <div class="snippets-drawer hidden" id="snippetsDrawer">
+          <div class="drawer-head">
+            <input type="search" id="snippetSearch" class="glass-input" placeholder="Filter snippets…">
+            <button type="button" class="btn-primary btn-xs" id="snippetNewBtn">Add</button>
+            <button type="button" class="mini-btn mini-btn-sm" id="snippetsCloseBtn" title="Close snippets">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="snippet-editor hidden" id="snippetEditor">
+            <input type="text" id="snippetTitleInput" class="glass-input" maxlength="60" placeholder="Title">
+            <input type="text" id="snippetTagInput" class="glass-input" maxlength="24" placeholder="Tag (optional)">
+            <textarea id="snippetBodyInput" class="glass-textarea snippet-body-input" rows="2" placeholder="Snippet text…"></textarea>
+            <div class="snippet-editor-actions">
+              <button type="button" class="btn-ghost btn-xs" id="snippetCancelBtn">Cancel</button>
+              <button type="button" class="btn-primary btn-xs" id="snippetSaveBtn">Save</button>
+            </div>
+          </div>
+          <div class="snippet-list" id="snippetList"></div>
+        </div>
+
+        <textarea
+          id="noteTextarea"
+          class="glass-textarea"
+          spellcheck="true"
+          placeholder="Type call notes, or press Listen to transcribe with anti-hallucination filtering.&#10;&#10;Use Summarize or Fix below to clean up accurately using only facts from this note."
+        ></textarea>
+
+        <div class="note-bottom-row">
+          <span class="note-stats" id="noteStats">0 words</span>
+          <div class="note-quick-actions">
+            <button type="button" class="pill-action pill-action-subtle" id="fixTranscriptBtn" title="Clean punctuation without adding facts (T=0.0)">Fix</button>
+            <button type="button" class="pill-action" id="quickSummarizeBtn" title="Grounded summary in background (Ctrl+Alt+A)">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+              <span>Summarize</span>
+            </button>
+            <span class="save-label" id="saveStateLabel">Saved</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CALL HUB TAB ==================== -->
+      <div class="tab-view call-scroll" id="viewCall" role="tabpanel" aria-labelledby="tabBtnCall">
+        <div class="call-hero-card">
+          <div class="section-label">Join a call</div>
+          <div class="call-input-row">
+            <input type="text" id="callUrlInput" class="glass-input" placeholder="Meet link, code (abc-defg-hij), Discord, Zoom, Teams…">
+            <span class="platform-pill hidden" id="callPlatformPill">Link</span>
+          </div>
+          <div class="call-options-grid">
+            <label class="inline-check"><input type="checkbox" id="callAutoTimer" checked><span>Start timer</span></label>
+            <label class="inline-check"><input type="checkbox" id="callAutoListen"><span>Start voice notes</span></label>
+            <label class="inline-check"><input type="checkbox" id="callAutoCollapse" checked><span>Collapse to pill</span></label>
+          </div>
+          <div class="call-btn-row">
+            <button type="button" class="btn-primary btn-sm flex-1" id="callJoinBtn">Join &amp; Start Companion</button>
+            <button type="button" class="btn-secondary btn-sm" id="callSaveBtn">Save</button>
+          </div>
+          <div class="call-hint">Opens your call natively beside Sotto. No bot account joins the room, keeping your laptop fast and private.</div>
+        </div>
+
+        <div class="quick-apps-row">
+          <button type="button" class="quick-app-btn" data-url="https://meet.google.com/new"><span class="qa-dot qa-meet"></span>Google Meet</button>
+          <button type="button" class="quick-app-btn" data-url="discord://app"><span class="qa-dot qa-discord"></span>Discord</button>
+          <button type="button" class="quick-app-btn" data-url="https://zoom.us/join"><span class="qa-dot qa-zoom"></span>Zoom</button>
+          <button type="button" class="quick-app-btn" data-url="https://teams.microsoft.com"><span class="qa-dot qa-teams"></span>Teams</button>
+        </div>
+
+        <div class="saved-rooms-wrap">
+          <span class="section-label">Saved Rooms</span>
+          <div class="saved-rooms-list" id="savedRoomsList"></div>
+        </div>
+      </div>
+
+      <!-- ==================== AI ASSIST TAB ==================== -->
+      <div class="tab-view" id="viewAi" role="tabpanel" aria-labelledby="tabBtnAi">
+        <!-- Quick Provider Setup Banner (shown once until dismissed) -->
+        <div class="onboarding-card hidden" id="aiOnboardingCard">
+          <div class="onb-head">
+            <span class="onb-title">Choose your AI engine</span>
+            <button type="button" class="onb-close" id="onbDismissBtn" aria-label="Dismiss">&times;</button>
+          </div>
+          <div class="onb-sub">Switch anytime between offline Local AI and fast Cloud AI like Groq.</div>
+          <div class="onb-btns">
+            <button type="button" class="btn-secondary btn-xs flex-1" id="onbLocalBtn">Use Local (Ollama)</button>
+            <button type="button" class="btn-primary btn-xs flex-1" id="onbGroqBtn">Add Groq Cloud</button>
+          </div>
+        </div>
+
+        <!-- One-click Profile Switcher + Grounded Anti-Hallucination Toggle -->
+        <div class="ai-top-bar">
+          <div class="profile-select-wrap">
+            <span class="prof-dot" id="aiProfileDot"></span>
+            <select id="aiQuickProfileSelect" class="glass-select glass-select-sm" aria-label="Active AI provider"></select>
+          </div>
+          <button type="button" class="ground-toggle active" id="groundToggleBtn" title="Strict Grounded Mode: low temperature + only uses note facts + flags unverified figures">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span id="groundToggleLabel">Grounded</span>
+          </button>
+          <button type="button" class="mini-btn mini-btn-sm" id="aiManageProvidersBtn" title="Manage Local & Cloud AI providers">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+
+        <div class="chip-row" id="aiPromptChips">
+          <button type="button" class="chip" data-temp="0" data-prompt="Summarize these notes in 3 crisp bullet points using only facts in the notes.">Summarize</button>
+          <button type="button" class="chip" data-temp="0" data-prompt="List only action items explicitly mentioned in the notes. If none, say 'Not mentioned in your notes.'">Actions</button>
+          <button type="button" class="chip" data-temp="0" data-prompt="List only decisions, numbers, and dates explicitly stated in the notes.">Facts</button>
+          <button type="button" class="chip" data-temp="0.3" data-suggest="1" data-prompt="Draft a short, calm reply I can say out loud right now based on the notes.">Draft reply</button>
+          <button type="button" class="chip" data-temp="0.3" data-suggest="1" data-prompt="Suggest 3 clarifying questions I could ask next based on gaps in these notes.">Questions</button>
+        </div>
+
+        <div class="ai-prompt-box">
+          <textarea
+            id="aiPromptInput"
+            class="glass-textarea ai-textarea"
+            rows="2"
+            placeholder="Ask anything… streams live in the background (Ctrl+Enter to send)."
+          ></textarea>
+          <div class="ai-options-row">
+            <label class="inline-check">
+              <input type="checkbox" id="aiIncludeNote" checked>
+              <span>Ground in active note</span>
+            </label>
+            <div class="ai-send-group">
+              <span class="queue-pill hidden" id="aiQueuePill">0</span>
+              <button type="button" class="btn-ghost btn-xs" id="copyPromptBtn">Copy</button>
+              <button type="button" class="btn-primary btn-sm" id="aiSendBtn">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-jobs-list" id="aiJobsList"></div>
+      </div>
+
+      <!-- ==================== MORE (SETTINGS ACCORDIONS) ==================== -->
+      <div class="tab-view settings-scroll" id="viewSettings" role="tabpanel" aria-labelledby="tabBtnSettings">
+        <details class="acc-group" id="accAiProviders" open>
+          <summary>AI Providers (Local &amp; Cloud)</summary>
+          <div class="acc-body">
+            <div class="profile-list" id="settingsProfileList"></div>
+
+            <div class="provider-editor">
+              <div class="setting-row-stack">
+                <span class="setting-label">Add from Preset</span>
+                <div class="inline-range-row">
+                  <select id="presetSelect" class="glass-select">
+                    <option value="groq">Groq Cloud (Fast / Free Tier)</option>
+                    <option value="ollama">Local Ollama (Offline)</option>
+                    <option value="lmstudio">LM Studio / llama.cpp (Offline)</option>
+                    <option value="gemini">Google Gemini (Cloud)</option>
+                    <option value="openrouter">OpenRouter (Cloud)</option>
+                    <option value="custom">Custom OpenAI-Compatible</option>
+                  </select>
+                  <button type="button" class="btn-primary btn-sm" id="addProfileBtn">Add</button>
+                </div>
+              </div>
+
+              <div class="menu-sep"></div>
+
+              <div class="setting-row-stack">
+                <div class="setting-row-inline">
+                  <span class="setting-label" id="editProfileHeading">Edit Selected Profile</span>
+                  <button type="button" class="btn-ghost btn-xs danger-text" id="deleteProfileBtn">Delete</button>
+                </div>
+                <input type="text" id="profNameInput" class="glass-input" placeholder="Profile name (e.g. Groq Cloud)">
+                <select id="profFormatSelect" class="glass-select">
+                  <option value="ollama">Ollama API (/api/chat)</option>
+                  <option value="openai">OpenAI-Compatible (/chat/completions)</option>
+                </select>
+                <input type="url" id="profUrlInput" class="glass-input" placeholder="Base URL">
+                <div class="inline-range-row">
+                  <input type="password" id="profKeyInput" class="glass-input" autocomplete="off" placeholder="API key (blank for local)">
+                  <button type="button" class="btn-ghost btn-xs" id="toggleProfKeyBtn">Show</button>
+                </div>
+                <div class="inline-range-row">
+                  <input type="text" id="profModelInput" class="glass-input" list="profModelList" placeholder="Model ID">
+                  <button type="button" class="btn-secondary btn-sm" id="testProfileBtn">Test</button>
+                </div>
+                <datalist id="profModelList"></datalist>
+                <div class="test-status hidden" id="profileTestStatus"></div>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">Accuracy / Temperature</span>
+                <select id="aiTempSelect" class="glass-select select-compact">
+                  <option value="0">0.0 Exact</option>
+                  <option value="0.1">0.1 Grounded</option>
+                  <option value="0.35">0.35 Balanced</option>
+                  <option value="0.6">0.6 Creative</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label">Reply Style</span>
+                <select id="aiStyleSelect" class="glass-select select-compact">
+                  <option value="concise">Direct</option>
+                  <option value="coach">Coach</option>
+                  <option value="technical">Technical</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <span class="setting-label">Groq Reasoning Effort</span>
+                <select id="profReasonSelect" class="glass-select select-compact">
+                  <option value="low">Low (fast)</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High (deep)</option>
+                </select>
+              </div>
+              <div class="setting-sub">API keys save only in local WebView storage on this computer. Never commit keys to Git.</div>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc-group" id="accVoice">
+          <summary>Voice Listening &amp; Accuracy</summary>
+          <div class="acc-body">
+            <div class="setting-row-stack">
+              <span class="setting-label">Transcription Engine</span>
+              <select id="voiceEngineSelect" class="glass-select">
+                <option value="webspeech">Live Speech (Edge/Browser built-in)</option>
+                <option value="groq_whisper">Groq Cloud Whisper (most accurate &amp; fast)</option>
+                <option value="whisper">Local Whisper HTTP (100% offline)</option>
+              </select>
+            </div>
+
+            <div class="setting-row-stack" id="groqWhisperRow">
+              <span class="setting-label">Groq Whisper Model</span>
+              <select id="groqWhisperModelSelect" class="glass-select">
+                <option value="whisper-large-v3-turbo">whisper-large-v3-turbo (fast, low cost)</option>
+                <option value="whisper-large-v3">whisper-large-v3 (highest accuracy)</option>
+              </select>
+              <input type="password" id="groqWhisperKeyInput" class="glass-input" autocomplete="off" placeholder="Optional override key (reuses Groq profile key)">
+            </div>
+
+            <div class="setting-row-stack" id="whisperUrlRow">
+              <span class="setting-label">Local Whisper URL</span>
+              <input type="url" id="whisperUrlInput" class="glass-input" placeholder="http://127.0.0.1:8080/inference">
+            </div>
+
+            <div class="setting-row-stack" id="whisperChunkRow">
+              <div class="setting-row-inline">
+                <span class="setting-label">Chunk Interval (pause-aware)</span>
+                <span class="mono-val" id="whisperChunkVal">6s</span>
+              </div>
+              <input type="range" id="whisperChunkSlider" class="glass-range" min="4" max="15" value="6">
+            </div>
+
+            <div class="setting-row-stack">
+              <div class="setting-row-inline">
+                <span class="setting-label">Microphone / Audio Cable</span>
+                <button type="button" class="btn-ghost btn-xs" id="refreshMicsBtn">Refresh</button>
+              </div>
+              <select id="voiceDeviceSelect" class="glass-select">
+                <option value="">System default microphone</option>
+              </select>
+            </div>
+
+            <div class="setting-row-stack">
+              <span class="setting-label">Language (BCP-47 / ISO)</span>
+              <input type="text" id="voiceLangInput" class="glass-input" placeholder="en-US">
+            </div>
+
+            <div class="setting-row-stack">
+              <span class="setting-label">Custom Glossary (helps spelling)</span>
+              <input type="text" id="voiceVocabInput" class="glass-input" placeholder="Sotto, Tauri, Groq, names, acronyms…">
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Strict Hallucination Filter</div>
+                <div class="setting-sub">Trims silence, checks no_speech_prob &amp; loops</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleVoiceStrict" checked><span class="slider"></span></label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Timestamp Voice Pauses</div>
+                <div class="setting-sub">Adds [HH:MM] after silent gaps</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleVoiceTimestamps" checked><span class="slider"></span></label>
+            </div>
+            <div class="setting-sub">Always confirm consent with other participants before transcribing live calls.</div>
+          </div>
+        </details>
+
+        <details class="acc-group">
+          <summary>Shield &amp; Background</summary>
+          <div class="acc-body">
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Capture Shield</div>
+                <div class="setting-sub" id="shieldDetailText">Checking OS display affinity…</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleShield" checked><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Hide from Alt+Tab</div>
+                <div class="setting-sub">Win32 WS_EX_TOOLWINDOW flag</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleHideAltTab" checked><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Hide from Taskbar</div>
+                <div class="setting-sub">Recover anytime from system tray</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleSkipTaskbar" checked><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Run in Background on Close</div>
+                <div class="setting-sub">Close hides to tray; keeps voice &amp; AI alive</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleRunBg" checked><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Click-Through Mode</div>
+                <div class="setting-sub">Disable via Ctrl+Alt+X or tray</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleClickThrough"><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Always on Top</div>
+                <div class="setting-sub">Float above calls and editors</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleAlwaysOnTop" checked><span class="slider"></span></label>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc-group">
+          <summary>Glass &amp; Motion</summary>
+          <div class="acc-body">
+            <div class="setting-row">
+              <span class="setting-label">Theme</span>
+              <div class="segmented" id="themeSegmented">
+                <button type="button" data-theme="auto">Auto</button>
+                <button type="button" data-theme="light">Light</button>
+                <button type="button" data-theme="dark">Dark</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Panel Size</span>
+              <div class="segmented" id="sizeSegmented">
+                <button type="button" data-size="compact">S</button>
+                <button type="button" data-size="standard">M</button>
+                <button type="button" data-size="wide">L</button>
+              </div>
+            </div>
+            <div class="setting-row-stack">
+              <div class="setting-row-inline"><span class="setting-label">Opacity</span><span class="mono-val" id="opacityVal">74%</span></div>
+              <input type="range" id="opacitySlider" class="glass-range" min="48" max="96" value="74">
+            </div>
+            <div class="setting-row-stack">
+              <div class="setting-row-inline"><span class="setting-label">Blur</span><span class="mono-val" id="blurVal">24px</span></div>
+              <input type="range" id="blurSlider" class="glass-range" min="8" max="40" value="24">
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Motion</span>
+              <select id="animSelect" class="glass-select select-compact">
+                <option value="spring">Spring</option>
+                <option value="glide">Glide</option>
+                <option value="fade">Fade</option>
+                <option value="instant">Instant</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Magnetic Edge Snap</div>
+                <div class="setting-sub">Snap pill softly near screen edges (preview)</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="toggleEdgeSnap" checked><span class="slider"></span></label>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc-group">
+          <summary>Privacy &amp; Sound</summary>
+          <div class="acc-body">
+            <div class="setting-row">
+              <div><div class="setting-label">Interface Chimes</div><div class="setting-sub">Zero-asset Web Audio SFX</div></div>
+              <label class="switch"><input type="checkbox" id="toggleSfx" checked><span class="slider"></span></label>
+            </div>
+            <div class="inline-range-row">
+              <input type="range" id="sfxVolSlider" class="glass-range" min="10" max="100" value="55">
+              <span class="mono-val" id="sfxVolVal">55%</span>
+              <button type="button" class="btn-ghost btn-xs" id="sfxTestBtn">Test</button>
+            </div>
+            <div class="menu-sep"></div>
+            <div class="setting-row">
+              <div><div class="setting-label" id="pinStatusLabel">No PIN set</div><div class="setting-sub">Salted SHA-256 hash stored locally</div></div>
+              <button type="button" class="btn-ghost btn-xs" id="pinClearBtn">Clear</button>
+            </div>
+            <div class="inline-range-row">
+              <input type="password" id="pinSetupInput" class="glass-input" inputmode="numeric" maxlength="6" placeholder="4-6 digit PIN">
+              <button type="button" class="btn-secondary btn-sm" id="pinSaveBtn">Set PIN</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc-group">
+          <summary>Shortcuts &amp; Reset</summary>
+          <div class="acc-body">
+            <div class="hotkey-list">
+              <div class="hotkey-row"><span>Show / Hide</span><kbd>Ctrl+Alt+S</kbd></div>
+              <div class="hotkey-row"><span>Voice Listening</span><kbd>Ctrl+Alt+M</kbd></div>
+              <div class="hotkey-row"><span>Grounded AI Summary</span><kbd>Ctrl+Alt+A</kbd></div>
+              <div class="hotkey-row"><span>Capture Shield</span><kbd>Ctrl+Alt+P</kbd></div>
+              <div class="hotkey-row"><span>Click-Through</span><kbd>Ctrl+Alt+X</kbd></div>
+              <div class="hotkey-row"><span>Switch Tabs</span><kbd>Alt+1..4</kbd></div>
+              <div class="hotkey-row"><span>Privacy Veil</span><kbd>Ctrl+Shift+L</kbd></div>
+              <div class="hotkey-row"><span>Timestamp</span><kbd>Ctrl+Shift+T</kbd></div>
+              <div class="hotkey-row"><span>Minimize</span><kbd>Esc</kbd></div>
+            </div>
+            <div class="settings-btn-row">
+              <button type="button" class="btn-secondary btn-sm" id="resetPosBtn">Reset Position</button>
+              <button type="button" class="btn-ghost btn-sm danger-text" id="resetDataBtn">Reset All Data</button>
+            </div>
+            <div class="confirm-bar hidden" id="resetConfirmBar">
+              <span>Erase all local notes, profiles &amp; rooms?</span>
+              <button type="button" class="btn-danger btn-xs" id="resetConfirmYes">Erase</button>
+              <button type="button" class="btn-ghost btn-xs" id="resetConfirmNo">Cancel</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <!-- Privacy Veil Overlay -->
+    <div class="privacy-overlay hidden" id="privacyOverlay" aria-modal="true" role="dialog" aria-label="Sotto locked">
+      <div class="privacy-card">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div class="privacy-title">Sotto is veiled</div>
+        <div class="privacy-sub" id="privacySub">Click unlock to resume.</div>
+        <input type="password" id="pinUnlockInput" class="glass-input hidden" inputmode="numeric" maxlength="6" placeholder="Enter PIN">
+        <div class="privacy-err hidden" id="pinUnlockErr">Incorrect PIN</div>
+        <button type="button" class="btn-primary btn-sm" id="unlockBtn">Unlock</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite">
+      <span id="toastText"></span>
+      <button type="button" class="toast-undo hidden" id="toastUndoBtn">Undo</button>
+    </div>
+  </section>
+
+  <script src="audio.js"></script>
+  <script src="store.js"></script>
+  <script src="voice.js"></script>
+  <script src="calls.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 112" width="380" height="112" role="img" aria-label="Sotto wordmark">
+  <defs>
+    <clipPath id="wmPaneA"><rect x="24" y="38" width="44" height="44" rx="10.5"/></clipPath>
+    <linearGradient id="wmOv" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4484FF"/>
+      <stop offset="100%" stop-color="#2058EB"/>
+    </linearGradient>
+    <linearGradient id="wmShine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <rect width="380" height="112" fill="#111318"/>
+  <rect x="42" y="22" width="44" height="44" rx="10.5" fill="#414B61" fill-opacity="0.88"/>
+  <rect x="42" y="22" width="44" height="44" rx="10.5" fill="url(#wmShine)"/>
+  <rect x="24" y="38" width="44" height="44" rx="10.5" fill="#2C3344" fill-opacity="0.9"/>
+  <rect x="24" y="38" width="44" height="44" rx="10.5" fill="url(#wmShine)"/>
+  <g clip-path="url(#wmPaneA)">
+    <rect x="42" y="22" width="44" height="44" rx="10.5" fill="url(#wmOv)"/>
+  </g>
+  <rect x="42" y="22" width="44" height="44" rx="10.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1"/>
+  <rect x="24" y="38" width="44" height="44" rx="10.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="114" y="75" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="60" font-weight="600" letter-spacing="-2" fill="#F4F6F9">Sotto</text>
+</svg>

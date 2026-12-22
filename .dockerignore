@@ -1,0 +1,9 @@
+node_modules
+src-tauri/target
+src-tauri/gen
+.git
+.github
+models/*.bin
+*.zip
+*.log
+.env
