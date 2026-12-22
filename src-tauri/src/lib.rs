@@ -692,7 +692,7 @@ pub fn run() {
 
             let mut tray_builder = TrayIconBuilder::new()
                 .menu(&menu)
-                .tooltip("Sotto v3: quiet call companion")
+                .tooltip("Sotto v3.2: quiet call companion")
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, event| match event.id.as_ref() {
                     "toggle_show" => toggle_visibility(app),

@@ -1,6 +1,6 @@
 [package]
 name = "sotto"
-version = "3.1.0"
+version = "3.2.0"
 description = "Sotto floating call companion with OS capture protection"
 authors = ["Sotto"]
 edition = "2021"

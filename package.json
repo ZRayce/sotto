@@ -1,14 +1,16 @@
 {
   "name": "sotto",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
-  "description": "Sotto v3.1: lightweight Rust + Tauri v2 call companion with Grounded Local/Cloud AI, anti-hallucination Whisper/Speech notes, cross-platform CI releases, optional Docker AI backend, and download landing page.",
+  "description": "Sotto v3.2: lightweight Rust + Tauri v2 desktop call companion with grounded Local/Cloud AI, filtered Whisper/Speech notes, capture-aware overlay, Vercel download site, and launch marketing kit.",
   "license": "MIT",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "check": "powershell -ExecutionPolicy Bypass -File scripts/setup-check.ps1",
+    "easy-install": "powershell -ExecutionPolicy Bypass -File scripts/easy-install.ps1",
     "site": "docker compose up --build -d web",
     "site:stop": "docker compose down"
   },
@@ -18,5 +20,13 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZRayce/sotto.git"
+  },
+  "homepage": "https://github.com/ZRayce/sotto",
+  "bugs": {
+    "url": "https://github.com/ZRayce/sotto/issues"
   }
 }

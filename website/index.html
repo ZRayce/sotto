@@ -3,40 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sotto — Your quiet aside for live calls</title>
-  <meta name="description" content="Lightweight desktop call companion built with Rust and Tauri v2. Capture-aware notes, grounded local or cloud AI (Ollama, Groq), voice transcription, and instant meeting links.">
-  <meta property="og:title" content="Sotto — Your quiet aside for live calls">
-  <meta property="og:description" content="Lightweight floating glass overlay with capture exclusion, grounded AI, and offline or Groq Whisper voice notes.">
+  <title>Sotto | Your quiet aside for live calls</title>
+  <meta name="description" content="Lightweight Rust &amp; Tauri v2 call companion (191.7 KB raw UI). Capture-aware frosted glass overlay, anti-hallucination voice notes, and grounded Ollama or Groq AI. Zero call bots.">
+  <meta property="og:title" content="Sotto | Your quiet aside for live calls">
+  <meta property="og:description" content="No bots. No Chromium bloat. Notes, filtered Whisper/Speech transcription, and grounded local or cloud AI beside Meet, Discord, Zoom, and Teams.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sotto | Your quiet aside for live calls">
+  <meta name="twitter:description" content="Lightweight Rust &amp; Tauri v2 floating overlay with capture exclusion, voice notes, and grounded Ollama/Groq AI.">
+  <meta name="twitter:image" content="/assets/og-preview.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Subtle ambient lighting -->
   <div class="ambient" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
   </div>
 
-  <!-- Navigation -->
+  <!-- Sticky Glass Nav -->
   <header class="nav-wrap">
     <div class="container nav">
       <a href="#top" class="brand">
-        <img src="assets/sotto-mark.svg" alt="Sotto icon" class="mark mark-light" width="28" height="28">
-        <img src="assets/sotto-mark-dark.svg" alt="Sotto icon" class="mark mark-dark" width="28" height="28">
+        <img src="assets/sotto-mark.svg" alt="Sotto mark" class="mark mark-light" width="28" height="28">
+        <img src="assets/sotto-mark-dark.svg" alt="Sotto mark" class="mark mark-dark" width="28" height="28">
         <span class="brand-name">Sotto</span>
-        <span class="version-chip" id="navVersion">v3.1.0</span>
+        <span class="version-chip" id="navVersion">v3.2.0</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#download">Download</a>
+        <a href="#compare">Compare</a>
         <a href="#features">Features</a>
-        <a href="#platforms">Platforms</a>
-        <a href="#setup">Setup</a>
+        <a href="#setup">Easy Setup</a>
         <a href="#faq">FAQ</a>
+        <a href="https://github.com/ZRayce/sotto" id="navGitHub" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button type="button" class="icon-toggle" id="themeToggle" title="Toggle light or dark theme" aria-label="Toggle theme">
           <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
-        <a href="#download" class="btn btn-sm btn-primary">Download</a>
+        <a href="#download" class="btn btn-sm btn-primary">Get Sotto</a>
       </nav>
     </div>
   </header>
@@ -47,11 +53,11 @@
       <div class="hero-copy">
         <div class="eyebrow">
           <span class="status-dot"></span>
-          <span id="heroEyebrow">Tauri v2 &amp; Rust · Zero bloat</span>
+          <span>Open-source · Tauri v2 &amp; Rust · MIT License</span>
         </div>
         <h1>Your quiet aside for live calls.</h1>
         <p class="lead">
-          A lightweight frosted-glass overlay for Google Meet, Teams, Zoom, and Discord. Take live voice notes, summarize strictly from what was said, and keep it out of compatible screen shares.
+          Notes, filtered voice transcripts, and grounded Ollama or Groq AI inside a frosted-glass overlay built to stay out of compatible screen shares, with zero call bots and no bundled Chromium.
         </p>
 
         <div class="hero-cta-row">
@@ -60,86 +66,149 @@
             <span id="primaryDownloadLabel">Download Sotto</span>
           </a>
           <a href="./demo/" class="btn btn-secondary btn-lg" id="liveDemoLink">
-            Try Live Preview
+            Try Live Demo
           </a>
         </div>
+
         <p class="cta-note" id="releaseMetaNote">
-          Native desktop installers for Windows, macOS, and Linux. Zero Docker or Rust required to install.
+          Native installers for Windows, macOS, and Linux. Zero Rust, Node, or Docker required to install.
         </p>
+
+        <div class="trust-strip" aria-label="Key technical specs">
+          <span class="trust-chip"><span class="mono">191.7 KB</span> raw UI</span>
+          <span class="trust-chip">Zero call bots</span>
+          <span class="trust-chip">Local-first notes</span>
+          <span class="trust-chip">Win / Mac / Linux</span>
+        </div>
       </div>
 
-      <!-- Crisp Interactive Glass Preview Mock -->
-      <div class="hero-visual" aria-label="Preview of Sotto floating pill and workspace">
-        <div class="mock-pill">
-          <span class="mock-grip" aria-hidden="true">⋮⋮</span>
-          <span class="status-dot"></span>
-          <span class="mock-pill-label">Sotto</span>
-          <span class="mock-wave" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="mock-mono">12:48</span>
-        </div>
+      <!-- Interactive Live Glass Showcase -->
+      <div class="hero-visual">
+        <div class="stage wp-frost" id="previewStage" aria-label="Interactive preview of Sotto floating overlay">
+          <div class="stage-controls">
+            <div class="view-switch" role="group" aria-label="Screen share simulation">
+              <button type="button" class="seg-btn active" data-view="local">Your Screen</button>
+              <button type="button" class="seg-btn" data-view="shared">Shared Screen</button>
+            </div>
+            <div class="wp-dots" role="group" aria-label="Test glass over wallpaper">
+              <button type="button" class="wp-dot active" data-wp="wp-frost" title="Light frost" aria-label="Light frost backdrop"></button>
+              <button type="button" class="wp-dot" data-wp="wp-breeze" title="Sapphire breeze" aria-label="Sapphire breeze backdrop"></button>
+              <button type="button" class="wp-dot" data-wp="wp-dark" title="Dark studio" aria-label="Dark studio backdrop"></button>
+              <button type="button" class="wp-dot" data-wp="wp-code" title="High contrast" aria-label="High contrast backdrop"></button>
+            </div>
+          </div>
 
-        <div class="mock-panel">
-          <div class="mock-panel-head">
-            <div class="mock-brand">
-              <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="22" height="22">
-              <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="22" height="22">
-              <div>
-                <div class="mock-title">Sotto</div>
-                <div class="mock-sub"><span class="status-dot dot-sm"></span> Hidden from share</div>
+          <div class="stage-inner">
+            <div class="fake-call-window" aria-hidden="true">
+              <div class="fc-bar"><span></span><span></span><span></span><em>Live Call · Screen Sharing</em></div>
+              <div class="fc-grid">
+                <div class="fc-tile fc-slides">
+                  <div class="fc-line w-60"></div>
+                  <div class="fc-line w-85"></div>
+                  <div class="fc-line w-45"></div>
+                </div>
+                <div class="fc-tile fc-cam"></div>
               </div>
             </div>
-            <span class="mock-badge-ok">Grounded</span>
-          </div>
 
-          <div class="mock-tabs" role="tablist" aria-label="Preview tabs">
-            <button type="button" class="mock-tab active" data-mock="notes">Notes</button>
-            <button type="button" class="mock-tab" data-mock="ai">AI</button>
-            <button type="button" class="mock-tab" data-mock="call">Call</button>
-          </div>
-
-          <div class="mock-screen active" id="mockNotes">
-            <div class="mock-voice">
-              <span class="status-dot dot-sm"></span>
-              <span>Groq Whisper · 4 noise skipped</span>
-            </div>
-            <p class="mock-note-line"><span class="mock-mono">[12:44]</span> Confirm rollout target before Friday sync.</p>
-            <p class="mock-note-line"><span class="mock-mono">[12:46]</span> Share release link once macOS build passes.</p>
-            <p class="mock-note-line muted"><span class="mock-mono">[12:48]</span> Follow up with Maya on deck edits.</p>
-          </div>
-
-          <div class="mock-screen" id="mockAi">
-            <div class="mock-job">
-              <div class="mock-job-head">
-                <span class="mock-mono">Summarize · T=0.0</span>
-                <span class="mock-verify">Verified in note</span>
+            <div class="sotto-sim" id="sottoSim">
+              <div class="mock-pill">
+                <span class="mock-grip" aria-hidden="true">⋮⋮</span>
+                <span class="status-dot"></span>
+                <span class="mock-pill-label">Sotto</span>
+                <span class="mock-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="mock-mono">12:48</span>
               </div>
-              <ul class="mock-list">
-                <li>Confirm rollout target before Friday sync.</li>
-                <li>Share release link after macOS build passes.</li>
-                <li>Follow up with Maya on deck edits.</li>
-              </ul>
-            </div>
-          </div>
 
-          <div class="mock-screen" id="mockCall">
-            <div class="mock-call-row"><span>Google Meet</span><span class="mock-mono">meet.google.com</span></div>
-            <div class="mock-call-row"><span>Discord App</span><span class="mock-mono">discord://app</span></div>
-            <div class="mock-call-row"><span>Zoom / Teams</span><span class="mock-mono">One-click launch</span></div>
+              <div class="mock-panel">
+                <div class="mock-panel-head">
+                  <div class="mock-brand">
+                    <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="22" height="22">
+                    <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="22" height="22">
+                    <div>
+                      <div class="mock-title">Sotto</div>
+                      <div class="mock-sub"><span class="status-dot dot-sm"></span> WDA excluded</div>
+                    </div>
+                  </div>
+                  <span class="mock-badge-ok">Grounded</span>
+                </div>
+
+                <div class="mock-tabs" role="tablist" aria-label="Preview tabs">
+                  <button type="button" class="mock-tab active" data-mock="notes">Notes</button>
+                  <button type="button" class="mock-tab" data-mock="voice">Voice</button>
+                  <button type="button" class="mock-tab" data-mock="ai">AI</button>
+                  <button type="button" class="mock-tab" data-mock="call">Call</button>
+                </div>
+
+                <div class="mock-screen active" id="mockNotes">
+                  <p class="mock-note-line"><span class="mock-mono">[12:44]</span> Finalize rollout checklist before Friday.</p>
+                  <p class="mock-note-line"><span class="mock-mono">[12:46]</span> Verify Groq Whisper filter thresholds.</p>
+                  <p class="mock-note-line muted"><span class="mock-mono">[12:48]</span> Share ZRayce/sotto link with testers.</p>
+                </div>
+
+                <div class="mock-screen" id="mockVoice">
+                  <div class="mock-voice">
+                    <span class="status-dot dot-sm"></span>
+                    <span>Groq Whisper · 4 noise clips skipped</span>
+                  </div>
+                  <p class="mock-note-line">RMS silence trim active · pause-aware flushing on.</p>
+                  <p class="mock-note-line muted">Engines: Groq Whisper · Local whisper.cpp · Live Speech</p>
+                </div>
+
+                <div class="mock-screen" id="mockAi">
+                  <div class="mock-job">
+                    <div class="mock-job-head">
+                      <span class="mock-mono">Summarize · T=0.0</span>
+                      <span class="mock-verify">Verified in note</span>
+                    </div>
+                    <ul class="mock-list">
+                      <li>Finalize rollout checklist before Friday.</li>
+                      <li>Verify Groq Whisper filter thresholds.</li>
+                      <li>Share ZRayce/sotto link with testers.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="mock-screen" id="mockCall">
+                  <div class="mock-call-row"><span>Google Meet</span><span class="mock-mono">abc-defg-hij</span></div>
+                  <div class="mock-call-row"><span>Discord App</span><span class="mock-mono">discord://app</span></div>
+                  <div class="mock-call-row"><span>Zoom / Teams</span><span class="mock-mono">Launch beside Sotto</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="shared-caption" id="sharedCaption">
+              <strong>Shared-screen simulation:</strong> Compatible DWM captures omit Sotto on Windows 10 (2004+) and 11.
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Download Hub -->
+    <!-- Compatible Apps Bar -->
+    <section class="container works-with" aria-label="Compatible meeting apps">
+      <span class="ww-label">Runs quietly beside</span>
+      <div class="ww-list">
+        <span>Google Meet</span>
+        <span>Discord</span>
+        <span>Zoom</span>
+        <span>Microsoft Teams</span>
+        <span>Slack Huddles</span>
+        <span>Any browser call</span>
+      </div>
+    </section>
+
+    <!-- Download Hub (moved right up top so visitors can grab installers immediately) -->
     <section class="section container" id="download">
-      <div class="section-head">
-        <h2>Download Sotto</h2>
-        <p id="downloadSubtitle">Pick the native installer for your device. Every desktop build is compiled automatically via GitHub Actions from source.</p>
+      <div class="section-head dl-head-row">
+        <div>
+          <h2>Download Sotto</h2>
+          <p>Native installers compiled automatically from source via GitHub Actions. No Rust, Node, or Docker needed.</p>
+        </div>
+        <span class="release-pill" id="releaseStatusPill">Checking latest release…</span>
       </div>
 
-      <div class="setup-alert hidden" id="repoPlaceholderNote">
-        <strong>Owner setup note:</strong> Set <code>githubRepo</code> in <code>website/config.js</code> to your GitHub repository (e.g. <code>yourname/sotto</code>) so these buttons auto-link to your published GitHub Releases installers.
-      </div>
+      <div class="dl-status-banner hidden" id="releaseBanner"></div>
 
       <div class="dl-grid">
         <article class="glass-card dl-card" data-os="windows">
@@ -147,11 +216,11 @@
             <h3>Windows</h3>
             <span class="os-tag os-emerald">Full Shield</span>
           </div>
-          <p class="dl-meta">Windows 10 (2004+) &amp; Windows 11 · x64</p>
-          <p class="dl-detail">Uses Win32 <code>WDA_EXCLUDEFROMCAPTURE</code> and <code>WS_EX_TOOLWINDOW</code> for Alt+Tab hiding.</p>
+          <p class="dl-meta">Windows 10 (2004+) &amp; 11 · x64</p>
+          <p class="dl-detail">Uses <code>WDA_EXCLUDEFROMCAPTURE</code> and <code>WS_EX_TOOLWINDOW</code> Alt+Tab hiding.</p>
           <div class="dl-actions">
-            <a href="#" class="btn btn-primary btn-block dl-link" data-asset="nsis" data-label="Windows Setup (.exe)">Download Setup (.exe)</a>
-            <a href="#" class="btn btn-ghost btn-sm btn-block dl-link" data-asset="msi" data-label="Windows MSI (.msi)">Download .msi installer</a>
+            <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-primary btn-block dl-link" data-asset="nsis" data-label="Setup (.exe)" target="_blank" rel="noopener noreferrer">Download Setup (.exe)</a>
+            <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-ghost btn-sm btn-block dl-link" data-asset="msi" data-label=".msi installer" target="_blank" rel="noopener noreferrer">Download .msi installer</a>
           </div>
         </article>
 
@@ -160,10 +229,10 @@
             <h3>macOS (Apple Silicon)</h3>
             <span class="os-tag os-amber">Partial Shield</span>
           </div>
-          <p class="dl-meta">M1, M2, M3, M4 Macs · arm64</p>
-          <p class="dl-detail">Uses <code>NSWindowSharingNone</code>; capture exclusion varies by ScreenCaptureKit client.</p>
+          <p class="dl-meta">M1 to M4 Macs · arm64</p>
+          <p class="dl-detail">Uses <code>NSWindowSharingNone</code>; exclusion varies by ScreenCaptureKit client.</p>
           <div class="dl-actions">
-            <a href="#" class="btn btn-secondary btn-block dl-link" data-asset="mac-arm" data-label="macOS ARM64 (.dmg)">Download .dmg</a>
+            <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-secondary btn-block dl-link" data-asset="mac-arm" data-label=".dmg (ARM64)" target="_blank" rel="noopener noreferrer">Download .dmg</a>
           </div>
         </article>
 
@@ -172,10 +241,10 @@
             <h3>macOS (Intel)</h3>
             <span class="os-tag os-amber">Partial Shield</span>
           </div>
-          <p class="dl-meta">Intel-based Macs · x86_64</p>
-          <p class="dl-detail">Same native overlay with sharing flag set to none where supported by macOS.</p>
+          <p class="dl-meta">Intel Macs · x86_64</p>
+          <p class="dl-detail">Same lightweight Tauri v2 overlay with sharing flag set where supported.</p>
           <div class="dl-actions">
-            <a href="#" class="btn btn-secondary btn-block dl-link" data-asset="mac-intel" data-label="macOS Intel (.dmg)">Download .dmg</a>
+            <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-secondary btn-block dl-link" data-asset="mac-intel" data-label=".dmg (Intel)" target="_blank" rel="noopener noreferrer">Download .dmg</a>
           </div>
         </article>
 
@@ -184,52 +253,175 @@
             <h3>Linux</h3>
             <span class="os-tag os-muted">No OS Shield</span>
           </div>
-          <p class="dl-meta">x86_64 · AppImage &amp; Debian/Ubuntu</p>
-          <p class="dl-detail">Floating notes, AI, and voice companion. X11/Wayland lack a standard capture-exclusion flag.</p>
+          <p class="dl-meta">x86_64 · AppImage &amp; .deb</p>
+          <p class="dl-detail">Full notes, voice, and AI overlay. X11/Wayland lack a standard exclusion flag.</p>
           <div class="dl-actions">
-            <a href="#" class="btn btn-secondary btn-block dl-link" data-asset="appimage" data-label="Linux AppImage">Download .AppImage</a>
-            <a href="#" class="btn btn-ghost btn-sm btn-block dl-link" data-asset="deb" data-label="Linux .deb">Download .deb package</a>
+            <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-secondary btn-block dl-link" data-asset="appimage" data-label=".AppImage" target="_blank" rel="noopener noreferrer">Download .AppImage</a>
+            <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-ghost btn-sm btn-block dl-link" data-asset="deb" data-label=".deb" target="_blank" rel="noopener noreferrer">Download .deb package</a>
           </div>
         </article>
       </div>
 
-      <p class="signed-note">
-        <strong>First launch tip:</strong> Unsigned indie builds may trigger a Windows SmartScreen or macOS Gatekeeper prompt. Click <em>More info → Run anyway</em> on Windows (or review the source &amp; checksums on <a href="#" id="allReleasesLink" target="_blank" rel="noopener noreferrer">GitHub Releases</a>) before launching.
-      </p>
-    </section>
+      <!-- Guided Easy Installation Tabs (Windows / macOS / Linux) -->
+      <div class="glass-card install-guide" id="installGuide">
+        <div class="ig-head">
+          <div>
+            <h3>Easy 60-Second Install Guide</h3>
+            <p class="ig-sub">Select your operating system for exact install and AI setup steps.</p>
+          </div>
+          <div class="ig-tabs" role="tablist" aria-label="OS installation steps">
+            <button type="button" class="ig-tab active" data-ig="win">Windows</button>
+            <button type="button" class="ig-tab" data-ig="mac">macOS</button>
+            <button type="button" class="ig-tab" data-ig="linux">Linux</button>
+          </div>
+        </div>
 
-    <!-- Features -->
-    <section class="section container" id="features">
-      <div class="section-head">
-        <h2>Engineered to stay light and accurate.</h2>
-        <p>No bundled Chromium browser. No heavy frameworks. Just Rust, Tauri v2, and native OS APIs.</p>
+        <div class="ig-pane active" id="igWin">
+          <ol class="ig-steps">
+            <li><strong>Run the installer:</strong> Double-click <code>Sotto_x.x.x_x64-setup.exe</code> (or <code>.msi</code>). If Windows SmartScreen appears on an unsigned build, click <em>More info → Run anyway</em> after confirming the file came from <code>github.com/ZRayce/sotto</code>.</li>
+            <li><strong>Pick your AI engine inside Sotto:</strong> Open the <strong>AI</strong> tab. For fast cloud answers &amp; Whisper voice notes, click <strong>Add Groq Cloud</strong> and paste a free key from <code>console.groq.com/keys</code>. For 100% offline AI, install native Ollama below:</li>
+            <li><strong>Use global shortcuts during any call:</strong> Press <code>Ctrl+Alt+S</code> (hide/show), <code>Ctrl+Alt+M</code> (voice notes), and <code>Ctrl+Alt+A</code> (grounded AI summary).</li>
+          </ol>
+          <div class="code-row">
+            <pre><code id="codeOllamaWin">winget install -e --id Ollama.Ollama
+ollama pull qwen2.5:3b</code></pre>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="codeOllamaWin">Copy</button>
+          </div>
+        </div>
+
+        <div class="ig-pane" id="igMac">
+          <ol class="ig-steps">
+            <li><strong>Install from DMG:</strong> Open the downloaded <code>.dmg</code> and drag <strong>Sotto.app</strong> into your <strong>Applications</strong> folder.</li>
+            <li><strong>First launch (unsigned build):</strong> Right-click <strong>Sotto.app</strong> in Applications and select <strong>Open</strong> (or allow it under <em>System Settings → Privacy &amp; Security</em>).</li>
+            <li><strong>Connect AI:</strong> Pick <strong>Add Groq Cloud</strong> for instant cloud setup, or run native Ollama (<code>brew install ollama &amp;&amp; ollama pull qwen2.5:3b</code>) for Apple Silicon GPU speed.</li>
+          </ol>
+        </div>
+
+        <div class="ig-pane" id="igLinux">
+          <ol class="ig-steps">
+            <li><strong>Ubuntu / Debian (.deb):</strong> Install via <code>sudo apt install ./sotto_*_amd64.deb</code>, or make the AppImage executable below:</li>
+            <li><strong>Connect AI:</strong> Choose <strong>Local Ollama</strong> (<code>127.0.0.1:11434</code>) or <strong>Groq Cloud</strong> inside the <strong>AI</strong> tab.</li>
+            <li><strong>Note on capture shield:</strong> Linux X11 and Wayland do not expose a standard OS screen-capture exclusion flag; Sotto reports this honestly in the header status dot.</li>
+          </ol>
+          <div class="code-row">
+            <pre><code id="codeLinuxRun">chmod +x Sotto_*.AppImage
+./Sotto_*.AppImage</code></pre>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="codeLinuxRun">Copy</button>
+          </div>
+        </div>
       </div>
 
-      <div class="feature-grid">
-        <div class="glass-card f-card">
-          <h3>Zero-bloat native shell</h3>
-          <p>Reuses the system WebView instead of shipping Chromium, with ~192 KB of raw vanilla HTML/CSS/JS frontend code and size-tuned Rust release builds.</p>
-        </div>
-        <div class="glass-card f-card">
-          <h3>Capture-aware overlay</h3>
-          <p>Reports real OS status honestly — <code>WDA_EXCLUDEFROMCAPTURE</code>, <code>WDA_MONITOR</code> fallback, or paused — re-applying on focus, DPI, and resize.</p>
-        </div>
-        <div class="glass-card f-card">
-          <h3>Local or Cloud AI</h3>
-          <p>Switch mid-call between offline <strong>Ollama</strong> / <strong>LM Studio</strong> and fast cloud providers like <strong>Groq</strong>, Gemini, or OpenRouter with live streaming.</p>
-        </div>
-        <div class="glass-card f-card">
-          <h3>Anti-hallucination checks</h3>
-          <p>Strict Grounded Mode keeps temperature at <code>0.0–0.1</code>, locks answers inside note boundaries, and flags figures or quotes not present in your source note.</p>
-        </div>
-        <div class="glass-card f-card">
-          <h3>Filtered voice notes</h3>
-          <p>Choose Groq Cloud Whisper, offline Local Whisper HTTP, or Live Speech. Trims silence, rejects repetition loops, and tracks how much noise was skipped.</p>
-        </div>
-        <div class="glass-card f-card">
-          <h3>Background &amp; Call Hub</h3>
-          <p>Close hides to the system tray so transcription and queued AI finish quietly. Paste a Meet code, Discord, Zoom, or Teams link to launch beside Sotto.</p>
-        </div>
+      <div class="dl-footer-row">
+        <a href="https://github.com/ZRayce/sotto/releases" id="allReleasesLink" target="_blank" rel="noopener noreferrer">All Releases &amp; Checksums →</a>
+        <a href="https://github.com/ZRayce/sotto/archive/refs/heads/main.zip" id="sourceZipLink" target="_blank" rel="noopener noreferrer">Download Source (.zip)</a>
+        <a href="./demo/" id="secondaryDemoLink">Launch Browser Demo (Zero Install)</a>
+      </div>
+    </section>
+
+    <!-- Comparison -->
+    <section class="section container" id="compare">
+      <div class="section-head">
+        <h2>Skip the bloat. Skip the call bot.</h2>
+        <p>Most call assistants force a heavy Chromium runtime or invite a visible bot into your room. Sotto takes a quieter route.</p>
+      </div>
+
+      <div class="compare-grid">
+        <article class="glass-card cmp-card cmp-best">
+          <div class="cmp-top">
+            <h3>Sotto</h3>
+            <span class="os-tag os-emerald">Lightweight</span>
+          </div>
+          <ul class="cmp-list">
+            <li>Reuses OS WebView (<strong>191.7 KB</strong> raw UI)</li>
+            <li>No bot joins your meeting room</li>
+            <li>Win32 <code>WDA_EXCLUDEFROMCAPTURE</code> shield</li>
+            <li>Local Ollama, offline Whisper, or Groq Cloud</li>
+            <li>Free &amp; open source (MIT License)</li>
+          </ul>
+        </article>
+
+        <article class="glass-card cmp-card">
+          <div class="cmp-top">
+            <h3>Electron Overlays</h3>
+            <span class="os-tag os-amber">Heavier</span>
+          </div>
+          <ul class="cmp-list">
+            <li>Bundles a separate Chromium runtime</li>
+            <li>Higher baseline RAM during video calls</li>
+            <li>Larger desktop installer downloads</li>
+            <li>Often locked to one cloud subscription</li>
+            <li>Extra framework overhead to customize</li>
+          </ul>
+        </article>
+
+        <article class="glass-card cmp-card">
+          <div class="cmp-top">
+            <h3>Cloud Call Bots</h3>
+            <span class="os-tag os-muted">Intrusive</span>
+          </div>
+          <ul class="cmp-list">
+            <li>Joins calls as a separate participant</li>
+            <li>Requires visible bot &amp; OAuth permissions</li>
+            <li>Audio typically leaves your machine by default</li>
+            <li>Can break on CAPTCHAs or UI changes</li>
+            <li>No private scratchpad or live HUD</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section class="section container" id="features">
+      <div class="section-head">
+        <h2>Everything your call needs. Nothing in the way.</h2>
+        <p>Built on Rust, Tauri v2, and zero-bundler vanilla HTML/CSS/JS.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="glass-card bento-card bento-wide">
+          <span class="bento-tag tag-emerald">Zero-bloat native core</span>
+          <h3>Size-tuned Rust + OS WebView</h3>
+          <p>Skips React, Vite, webpack, and heavy Rust HTTP crates (<code>reqwest</code>/<code>tokio</code>). All frontend code in <code>src/</code> is <strong>191.7 KB raw</strong>, and release builds ship with <code>opt-level = "z"</code>, <code>lto = "fat"</code>, <code>panic = "abort"</code>, and <code>strip = true</code>.</p>
+        </article>
+
+        <article class="glass-card bento-card">
+          <span class="bento-tag tag-sapphire">Local &amp; Cloud AI</span>
+          <h3>Switch models mid-call</h3>
+          <p>Flip between <strong>Ollama</strong>, <strong>LM Studio</strong>, <strong>Groq Cloud</strong>, <strong>Gemini</strong>, and <strong>OpenRouter</strong> with live streaming, Stop control, latency checks, and <code>/models</code> auto-fetch.</p>
+        </article>
+
+        <article class="glass-card bento-card">
+          <span class="bento-tag tag-amber">Anti-hallucination AI</span>
+          <h3>Strict Grounded Mode</h3>
+          <p>Caps temperature at <code>0.0 to 0.1</code>, isolates notes inside <code>&lt;&lt;&lt;NOTES&gt;&gt;&gt;</code> boundaries, strips <code>&lt;think&gt;</code> blocks, and badges claims missing from your source note.</p>
+        </article>
+
+        <article class="glass-card bento-card bento-wide">
+          <span class="bento-tag tag-emerald">Filtered Voice Notes</span>
+          <h3>Three STT engines with silence &amp; loop defense</h3>
+          <p>Pick <strong>Groq Cloud Whisper</strong>, offline <strong>whisper.cpp HTTP</strong>, or live browser <strong>SpeechRecognition</strong>, with rolling RMS silence trimming, pause-aware chunking, <code>verbose_json</code> confidence filtering, phantom-phrase rejection, glossary spelling, and a visible noise-skip counter.</p>
+        </article>
+
+        <article class="glass-card bento-card">
+          <span class="bento-tag tag-sapphire">Background Tray</span>
+          <h3>Keeps working when closed</h3>
+          <p>Closing hides Sotto quietly to the tray so voice listening and queued AI keep running. The collapsed pill pulses emerald for voice and breathes sapphire while thinking.</p>
+        </article>
+
+        <article class="glass-card bento-card">
+          <span class="bento-tag tag-sapphire">Call Hub &amp; Privacy</span>
+          <h3>One-click join + instant veil</h3>
+          <p>Paste a Meet code or Discord/Zoom/Teams link to launch safely via a strict protocol allowlist, plus Click-Through mode, privacy blur veil (<code>Ctrl+Shift+L</code>), and optional SHA-256 PIN lock.</p>
+        </article>
+      </div>
+
+      <div class="hotkey-strip" aria-label="Global keyboard shortcuts">
+        <div class="hk"><kbd>Ctrl+Alt+S</kbd><span>Show / Hide</span></div>
+        <div class="hk"><kbd>Ctrl+Alt+M</kbd><span>Voice Notes</span></div>
+        <div class="hk"><kbd>Ctrl+Alt+A</kbd><span>AI Summary</span></div>
+        <div class="hk"><kbd>Ctrl+Alt+P</kbd><span>Capture Shield</span></div>
+        <div class="hk"><kbd>Ctrl+Alt+X</kbd><span>Click-Through</span></div>
+        <div class="hk"><kbd>Ctrl+Shift+L</kbd><span>Privacy Veil</span></div>
       </div>
     </section>
 
@@ -237,7 +429,7 @@
     <section class="section container" id="platforms">
       <div class="section-head">
         <h2>Honest platform support</h2>
-        <p>Capture exclusion depends on your operating system window manager — here is exactly what each build provides.</p>
+        <p>OS display affinity varies by window manager. Here is exactly what each build provides.</p>
       </div>
       <div class="glass-card table-wrap">
         <table>
@@ -253,14 +445,14 @@
           <tbody>
             <tr>
               <td><strong>Windows 10 (2004+) / 11</strong></td>
-              <td class="mono">Setup .exe / .msi</td>
+              <td class="mono">-setup.exe / .msi</td>
               <td><span class="os-tag os-emerald">WDA_EXCLUDEFROMCAPTURE</span></td>
               <td>Yes (<code>WS_EX_TOOLWINDOW</code>)</td>
               <td>Full</td>
             </tr>
             <tr>
               <td><strong>Windows 10 (older)</strong></td>
-              <td class="mono">Setup .exe / .msi</td>
+              <td class="mono">-setup.exe / .msi</td>
               <td><span class="os-tag os-amber">WDA_MONITOR (black box)</span></td>
               <td>Yes</td>
               <td>Full</td>
@@ -284,43 +476,47 @@
       </div>
     </section>
 
-    <!-- Easy 3-Step Setup + Optional Docker -->
+    <!-- Developer Build & Self-Hosting -->
     <section class="section container" id="setup">
       <div class="section-head">
-        <h2>Easy setup in under 2 minutes</h2>
-        <p>Normal users just download an installer. Developers and self-hosters can optionally run the AI backend with Docker.</p>
+        <h2>Build from source or self-host</h2>
+        <p>Everyday users just run the installer above. Developers can build locally in one command or host optional backends.</p>
       </div>
 
-      <div class="steps-grid">
-        <div class="glass-card step-card">
-          <span class="step-num">01</span>
-          <h3>Install Sotto</h3>
-          <p>Download the native installer for your OS above and launch it. Sotto docks cleanly as a small glass pill in the corner.</p>
+      <div class="glass-card cmd-box">
+        <div class="cmd-tabs" role="tablist" aria-label="Developer setup commands">
+          <button type="button" class="cmd-tab active" data-cmd="win">Windows Easy Build</button>
+          <button type="button" class="cmd-tab" data-cmd="unix">macOS / Linux Build</button>
+          <button type="button" class="cmd-tab" data-cmd="docker">Optional Docker AI</button>
         </div>
-        <div class="glass-card step-card">
-          <span class="step-num">02</span>
-          <h3>Pick your AI</h3>
-          <p>Click <strong>AI</strong> and pick <strong>Local (Ollama)</strong> for 100% offline use or <strong>Add Groq Cloud</strong> for fast cloud answers and Whisper transcription.</p>
-        </div>
-        <div class="glass-card step-card">
-          <span class="step-num">03</span>
-          <h3>Join any call</h3>
-          <p>Open <strong>Call</strong>, paste a Meet, Discord, Zoom, or Teams link, and use <code>Ctrl+Alt+S</code> (hide) or <code>Ctrl+Alt+M</code> (voice notes) globally.</p>
-        </div>
-      </div>
 
-      <div class="glass-card docker-box">
-        <div class="docker-head">
-          <div>
-            <h3>Optional Docker companion (for developers &amp; self-hosting)</h3>
-            <p>Why not run Sotto itself in Docker? Containers break Win32/macOS screen-capture exclusion, tray icons, and add Docker Desktop RAM overhead. Use Docker strictly for the landing page, Ollama, or offline CPU Whisper:</p>
+        <div class="cmd-pane active" id="cmdWin">
+          <div class="code-row">
+            <pre><code id="codeWin">git clone https://github.com/ZRayce/sotto.git
+cd sotto
+powershell -ExecutionPolicy Bypass -File scripts/easy-install.ps1</code></pre>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="codeWin">Copy</button>
+          </div>
+          <p class="cmd-note">Add <code>-Dev</code> at the end to launch Sotto directly in live development mode instead of building the release installer.</p>
+        </div>
+
+        <div class="cmd-pane" id="cmdUnix">
+          <div class="code-row">
+            <pre><code id="codeUnix">git clone https://github.com/ZRayce/sotto.git
+cd sotto
+npm install --include=dev
+npm run tauri build</code></pre>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="codeUnix">Copy</button>
           </div>
         </div>
-        <div class="code-row">
-          <pre><code id="dockerCmd">docker compose up --build -d web          # Landing page + live demo on :8080
-docker compose --profile ai up -d         # Local Ollama on :11434
+
+        <div class="cmd-pane" id="cmdDocker">
+          <div class="code-row">
+            <pre><code id="codeDocker">docker compose --profile ai up -d         # Local Ollama on :11434
 docker compose --profile whisper up -d    # Offline CPU whisper.cpp on :8081</code></pre>
-          <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="dockerCmd">Copy</button>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy-target="codeDocker">Copy</button>
+          </div>
+          <p class="cmd-note">Sotto's desktop overlay itself runs natively (never inside Docker) so Win32/macOS display affinity, tray icons, hotkeys, and mic access work cleanly.</p>
         </div>
       </div>
     </section>
@@ -332,21 +528,35 @@ docker compose --profile whisper up -d    # Offline CPU whisper.cpp on :8081</co
       </div>
       <div class="faq-list">
         <details class="glass-card faq-item" open>
-          <summary>Does Sotto stop physical cameras or HDMI capture cards?</summary>
-          <p>No. OS display affinity (<code>WDA_EXCLUDEFROMCAPTURE</code>) only instructs compatible desktop software capture APIs (such as browser screen sharing, Discord, Teams, Zoom, and OBS Display Capture) to omit the window. Physical cameras, external capture cards, and older Windows builds behave differently.</p>
+          <summary>Does Sotto block physical cameras or HDMI capture cards?</summary>
+          <p>No. OS display affinity (<code>WDA_EXCLUDEFROMCAPTURE</code>) only tells compatible desktop software capture APIs (Meet, Teams, Zoom, Discord, OBS Display Capture) to omit the window. Physical cameras, external capture cards, and older Windows builds (&lt;2004) are not covered.</p>
         </details>
         <details class="glass-card faq-item">
           <summary>Do my notes or API keys leave my computer?</summary>
-          <p>Notes, snippets, rooms, settings, and API keys stay in local WebView storage with zero telemetry. Traffic leaves your machine only when you explicitly choose a Cloud AI or Groq Whisper engine (never silently falling back from local to cloud).</p>
+          <p>Notes, snippets, rooms, settings, and API keys stay in local WebView storage with zero Sotto telemetry. Traffic leaves your machine only when you explicitly choose a cloud AI or Groq Whisper engine, and Sotto never silently falls back from local to cloud.</p>
         </details>
         <details class="glass-card faq-item">
-          <summary>Does Sotto join Google Meet or Discord as a bot?</summary>
-          <p>No. Sotto launches the call in your normal browser or desktop app and stays privately alongside it as a floating overlay — no bot account enters the room, saving RAM and keeping things simple.</p>
+          <summary>Is it okay to transcribe live calls?</summary>
+          <p>Always confirm participant consent before recording or transcribing any conversation, and review workplace policies before sending meeting notes to cloud providers.</p>
         </details>
         <details class="glass-card faq-item">
           <summary>Can I run Sotto completely free?</summary>
-          <p>Yes — pair Sotto with local Ollama and offline Whisper.cpp (zero API cost), or plug in your own Groq Cloud API key if you want faster cloud inference.</p>
+          <p>Yes. Sotto is MIT licensed. Pair it with local Ollama and offline <code>whisper.cpp</code> for zero API cost, or plug in your own Groq Cloud key for faster cloud inference.</p>
         </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section container final-cta-wrap">
+      <div class="glass-card final-cta">
+        <div>
+          <h2>Ready for a quieter call setup?</h2>
+          <p>Download Sotto for your desktop or test the interactive glass overlay right in your browser.</p>
+        </div>
+        <div class="final-cta-btns">
+          <a href="#download" class="btn btn-primary btn-lg" id="bottomDownloadBtn">Download Sotto</a>
+          <a href="https://github.com/ZRayce/sotto" class="btn btn-secondary btn-lg" id="bottomGitHubBtn" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+        </div>
       </div>
     </section>
   </main>
@@ -355,14 +565,17 @@ docker compose --profile whisper up -d    # Offline CPU whisper.cpp on :8081</co
     <div class="footer-left">
       <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="20" height="20">
       <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="20" height="20">
-      <span>Sotto — Your quiet aside for live calls.</span>
+      <span>Sotto. Your quiet aside for live calls. MIT License.</span>
     </div>
     <div class="footer-right">
-      <a href="./demo/" id="footerDemoLink">Live Preview</a>
+      <a href="./demo/" id="footerDemoLink">Live Demo</a>
       <a href="#download">Downloads</a>
-      <a href="#" id="footerRepoLink" target="_blank" rel="noopener noreferrer">Source &amp; Releases</a>
+      <a href="https://github.com/ZRayce/sotto/blob/main/docs/SECURITY.md" id="footerSecurityLink" target="_blank" rel="noopener noreferrer">Security</a>
+      <a href="https://github.com/ZRayce/sotto" id="footerRepoLink" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   </footer>
+
+  <div class="toast" id="siteToast" role="status" aria-live="polite"></div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

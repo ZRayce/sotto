@@ -1,9 +1,9 @@
-/* Sotto Landing Page Configuration
- * Edit `githubRepo` after pushing your repository to GitHub (e.g., "alex/sotto").
- * Download buttons automatically pull the latest published GitHub Release assets!
+/* Sotto Landing Page Configuration (Vercel-ready)
+ * Download links automatically pull the latest published GitHub Release assets
+ * from `githubRepo`. Works on any *.vercel.app URL or custom domain.
  */
 window.SOTTO_SITE_CONFIG = {
-  version: "3.1.0",
-  githubRepo: "YOUR_USERNAME/sotto",
+  version: "3.2.0",
+  githubRepo: "ZRayce/sotto",
   demoUrl: "./demo/"
 };
