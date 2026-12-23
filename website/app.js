@@ -1,21 +1,18 @@
-/* Sotto website interactivity
- * Zero dependencies: scroll progress, IntersectionObserver reveals, draggable
- * snap overlay, live AI stream preview, 12s satirical ad, and GitHub Releases.
- */
 (function () {
   document.documentElement.classList.add("js-ready");
 
-  const cfg = window.SOTTO_SITE_CONFIG || { version: "3.2.0", githubRepo: "ZRayce/sotto", demoUrl: "./demo/" };
+  const cfg = window.SOTTO_SITE_CONFIG || { version: "3.2.0", githubRepo: "ZRayce/sotto", demoPath: "/demo" };
   const repoUrl = `https://github.com/${cfg.githubRepo}`;
   const releasesPage = `${repoUrl}/releases`;
   const sourceZip = `${repoUrl}/archive/refs/heads/main.zip`;
-  const demoHref = window.location.protocol === "file:" ? "../src/index.html" : (cfg.demoUrl || "./demo/");
+  const isFile = window.location.protocol === "file:";
+  const demoHref = isFile ? "../src/index.html" : (cfg.demoPath || "/demo");
 
-  ["liveDemoLink", "stageDemoLink", "secondaryDemoLink", "footerDemoLink"].forEach((id) => {
+  ["navDemoLink", "liveDemoLink", "secondaryDemoLink", "bottomDemoLink", "footerDemoLink", "cnDemoLink"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = demoHref;
   });
-  ["navGitHub", "heroGitHubLink", "footerRepoLink"].forEach((id) => {
+  ["navGitHub", "footerRepoLink"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = repoUrl;
   });
@@ -26,12 +23,10 @@
   const secLink = document.getElementById("footerSecurityLink");
   if (secLink) secLink.href = `${repoUrl}/blob/main/docs/SECURITY.md`;
 
-  const navVersion = document.getElementById("navVersion");
-  const heroBuildTag = document.getElementById("heroBuildTag");
-  if (navVersion) navVersion.textContent = `v${cfg.version}`;
-  if (heroBuildTag) heroBuildTag.textContent = `v${cfg.version}`;
-
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const header = document.getElementById("siteHeader");
+  window.addEventListener("scroll", () => {
+    header?.classList.toggle("scrolled", window.scrollY > 12);
+  }, { passive: true });
 
   const toastEl = document.getElementById("siteToast");
   let toastTimer = null;
@@ -40,242 +35,275 @@
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
   }
 
+  // Theme switcher
   const THEME_KEY = "sotto.site.theme";
   const savedTheme = localStorage.getItem(THEME_KEY);
   if (savedTheme === "light" || savedTheme === "dark") {
     document.documentElement.setAttribute("data-theme", savedTheme);
   }
+  const stageFrame = document.getElementById("stageFrame");
+  function syncStageToTheme(mode) {
+    if (!stageFrame) return;
+    stageFrame.classList.toggle("wp-night", mode === "dark");
+    stageFrame.classList.toggle("wp-day", mode !== "dark");
+    document.querySelectorAll("[data-wp]").forEach((b) => b.classList.toggle("active", b.dataset.wp === (mode === "dark" ? "night" : "day")));
+  }
+  const initialDark = savedTheme ? savedTheme === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  syncStageToTheme(initialDark ? "dark" : "light");
+
   document.getElementById("themeToggle")?.addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     const next = cur ? (cur === "dark" ? "light" : "dark") : (prefersDark ? "light" : "dark");
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem(THEME_KEY, next);
+    syncStageToTheme(next);
   });
 
-  const scrollFill = document.getElementById("scrollFill");
-  let scrollTicking = false;
-  function updateScrollBar() {
-    scrollTicking = false;
-    if (!scrollFill) return;
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
-    scrollFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
-  }
-  window.addEventListener("scroll", () => {
-    if (!scrollTicking) {
-      scrollTicking = true;
-      window.requestAnimationFrame(updateScrollBar);
-    }
-  }, { passive: true });
-  updateScrollBar();
+  // Day/Night studio wallpaper toggle
+  document.querySelectorAll("[data-wp]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const isNight = btn.dataset.wp === "night";
+      syncStageToTheme(isNight ? "dark" : "light");
+    });
+  });
 
-  const revealNodes = document.querySelectorAll(".reveal, #byteCard");
-  if ("IntersectionObserver" in window && !reducedMotion) {
+  // Scroll reveals
+  const reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
     const obs = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
-          obs.unobserve(entry.target);
-        }
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("in-view"); obs.unobserve(e.target); }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
-    revealNodes.forEach((n) => obs.observe(n));
+    }, { threshold: 0.1 });
+    reveals.forEach((el) => obs.observe(el));
   } else {
-    revealNodes.forEach((n) => n.classList.add("in-view"));
+    reveals.forEach((el) => el.classList.add("in-view"));
   }
 
-  const desktop = document.getElementById("desktopStage");
-  const sottoHud = document.getElementById("sottoHud");
-  const callStateLabel = document.getElementById("callStateLabel");
+  // Split-curtain capture preview (drag handle + 3-way buttons)
+  const splitHandle = document.getElementById("splitHandle");
+  const stageSurface = document.querySelector(".stage-surface");
+  const stageTip = document.getElementById("stageTip");
+  let interacting = false;
+
+  function setSplitPct(pct, activeView) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    stageFrame?.style.setProperty("--split", `${clamped.toFixed(1)}%`);
+    stageFrame?.classList.toggle("split-active", clamped > 0.5 && clamped < 99.5);
+    stageFrame?.classList.toggle("mobile-shared", clamped < 25);
+    if (activeView) {
+      document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === activeView));
+    }
+    if (stageTip) {
+      if (clamped < 5) stageTip.textContent = "Shared screen capture: compatible Windows shares omit Sotto completely.";
+      else if (clamped < 98) stageTip.textContent = "Drag the blue handle left or right to compare your view against the shared capture.";
+      else stageTip.innerHTML = "Try typing a note, clicking <strong>+ Time</strong>, or switching to <strong>Split compare</strong>.";
+    }
+  }
 
   document.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b === btn));
-      const shared = btn.dataset.view === "shared";
-      if (desktop && !reducedMotion) {
-        desktop.classList.remove("scanning");
-        void desktop.offsetWidth;
-        desktop.classList.add("scanning");
-      }
-      desktop?.classList.toggle("is-shared", shared);
-      if (callStateLabel) {
-        callStateLabel.textContent = shared ? "Shared output: Sotto omitted" : "Window visible locally";
-      }
+      const v = btn.dataset.view;
+      if (v === "local") setSplitPct(100, "local");
+      else if (v === "split") setSplitPct(58, "split");
+      else setSplitPct(0, "shared");
     });
   });
 
-  function setHudMode(mode) {
-    document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
-    if (!sottoHud) return;
-    sottoHud.classList.toggle("mode-panel", mode === "panel");
-    sottoHud.classList.toggle("mode-pill", mode === "pill");
+  if (splitHandle && stageSurface && stageFrame) {
+    let dragging = false;
+    splitHandle.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      interacting = true;
+      stageFrame.classList.add("is-dragging");
+      splitHandle.setPointerCapture(e.pointerId);
+    });
+    splitHandle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const rect = stageSurface.getBoundingClientRect();
+      const pct = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      setSplitPct(pct, "split");
+    });
+    function stopSplit() {
+      dragging = false;
+      interacting = false;
+      stageFrame.classList.remove("is-dragging");
+    }
+    splitHandle.addEventListener("pointerup", stopSplit);
+    splitHandle.addEventListener("pointercancel", stopSplit);
   }
-  document.querySelectorAll("[data-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => setHudMode(btn.dataset.mode));
-  });
-  document.getElementById("panelMinBtn")?.addEventListener("click", () => setHudMode("pill"));
-  document.getElementById("pillExpandBtn")?.addEventListener("click", () => setHudMode("panel"));
 
-  document.querySelectorAll("[data-bg]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-bg]").forEach((b) => b.classList.toggle("active", b === btn));
-      if (!desktop) return;
-      desktop.classList.remove("bg-slide", "bg-term", "bg-paper");
-      desktop.classList.add(`bg-${btn.dataset.bg}`);
+  // Live interactive Sotto glass window inside hero
+  const hudWindow = document.getElementById("hudWindow");
+  document.getElementById("hudMinBtn")?.addEventListener("click", () => {
+    hudWindow?.classList.remove("mode-panel");
+    hudWindow?.classList.add("mode-pill");
+  });
+  document.getElementById("hudOpenBtn")?.addEventListener("click", () => {
+    hudWindow?.classList.remove("mode-pill");
+    hudWindow?.classList.add("mode-panel");
+  });
+
+  const noteInput = document.getElementById("liveNoteInput");
+  const wordCountEl = document.getElementById("hpWordCount");
+  const aiOut = document.getElementById("hpAiOut");
+  const aiBadge = document.getElementById("hpAiBadge");
+
+  function updateWords() {
+    if (!noteInput || !wordCountEl) return;
+    const words = noteInput.value.trim() ? noteInput.value.trim().split(/\s+/).length : 0;
+    wordCountEl.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+  }
+  noteInput?.addEventListener("input", () => { interacting = true; updateWords(); });
+  noteInput?.addEventListener("blur", () => { interacting = false; });
+
+  let secs = 14 * 60 + 8;
+  const hudTimer = document.getElementById("hudTimer");
+  function fmtTimer(s) {
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+  if (hudTimer) {
+    setInterval(() => { secs += 1; hudTimer.textContent = fmtTimer(secs); }, 1000);
+  }
+
+  document.getElementById("insertTimeBtn")?.addEventListener("click", () => {
+    if (!noteInput) return;
+    const stamp = `[${fmtTimer(secs)}] `;
+    const cur = noteInput.value;
+    noteInput.value = cur + (cur.endsWith("\n") || !cur ? "" : "\n") + stamp;
+    noteInput.focus();
+    updateWords();
+  });
+
+  function switchHpTab(key) {
+    document.querySelectorAll(".hp-tab").forEach((b) => {
+      const on = b.dataset.hp === key;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
     });
-  });
+    document.querySelectorAll(".hp-pane").forEach((p) => p.classList.remove("active"));
+    document.getElementById(`hp${key.charAt(0).toUpperCase()}${key.slice(1)}`)?.classList.add("active");
+    if (key === "ai") runGroundedSummary();
+  }
+  document.querySelectorAll(".hp-tab").forEach((b) => b.addEventListener("click", () => switchHpTab(b.dataset.hp)));
 
-  const streamEl = document.getElementById("aiStreamText");
-  const verifyBadge = document.getElementById("aiVerifyBadge");
-  const sampleReply = "- Confirm Windows WebView2 fallback before tagging.\n- Check macOS ScreenCaptureKit note in docs.\n- Post updated installer link after CI finishes.";
-  let streamTimer = null;
-  let streamDoneOnce = false;
-  function runAiStream() {
-    if (!streamEl) return;
-    clearInterval(streamTimer);
-    if (reducedMotion) {
-      streamEl.textContent = sampleReply;
-      streamEl.classList.remove("is-typing");
-      if (verifyBadge) verifyBadge.textContent = "Verified in note";
-      streamDoneOnce = true;
+  function runGroundedSummary() {
+    if (!aiOut || !noteInput) return;
+    const lines = noteInput.value.split("\n").map((l) => l.replace(/^\[\d{2}:\d{2}\]\s*/, "").trim()).filter(Boolean);
+    if (!lines.length) {
+      aiOut.textContent = "Not mentioned in your notes. Add a line in Notes first.";
+      if (aiBadge) aiBadge.textContent = "Empty note";
       return;
     }
-    let idx = 0;
-    streamEl.textContent = "";
-    streamEl.classList.add("is-typing");
-    if (verifyBadge) verifyBadge.textContent = "Streaming...";
-    streamTimer = setInterval(() => {
-      idx += 2;
-      streamEl.textContent = sampleReply.slice(0, idx);
-      if (idx >= sampleReply.length) {
-        clearInterval(streamTimer);
-        streamEl.classList.remove("is-typing");
-        if (verifyBadge) verifyBadge.textContent = "Verified in note";
-        streamDoneOnce = true;
-      }
-    }, 22);
+    const bullets = lines.slice(0, 3).map((l) => `- ${l}`).join("\n");
+    aiOut.textContent = bullets;
+    if (aiBadge) aiBadge.textContent = "Verified in note";
   }
-  document.getElementById("replayAiBtn")?.addEventListener("click", runAiStream);
+  document.getElementById("quickSumBtn")?.addEventListener("click", () => switchHpTab("ai"));
+  document.getElementById("runGroundBtn")?.addEventListener("click", runGroundedSummary);
+  document.getElementById("askBudgetBtn")?.addEventListener("click", () => {
+    if (!aiOut || !noteInput) return;
+    const hasMoney = /\$|budget|usd|cost|price/i.test(noteInput.value);
+    if (hasMoney) {
+      const matchLine = noteInput.value.split("\n").find((l) => /\$|budget|usd|cost|price/i.test(l)) || "";
+      aiOut.textContent = `From your note: "${matchLine.trim()}"`;
+      if (aiBadge) aiBadge.textContent = "Found in note";
+    } else {
+      aiOut.textContent = "Not mentioned in your notes.";
+      if (aiBadge) aiBadge.textContent = "Grounded refusal";
+    }
+  });
 
-  document.querySelectorAll(".sp-tab").forEach((btn) => {
+  // Interactive 3-Tab Feature Showcase
+  document.querySelectorAll(".ftab").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".sp-tab").forEach((b) => {
+      document.querySelectorAll(".ftab").forEach((b) => {
         const on = b === btn;
         b.classList.toggle("active", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
-      document.querySelectorAll(".sp-pane").forEach((p) => p.classList.remove("active"));
-      const k = btn.dataset.sp;
-      document.getElementById(`sp${k.charAt(0).toUpperCase()}${k.slice(1)}`)?.classList.add("active");
-      if (k === "ai" && !streamDoneOnce) runAiStream();
+      document.querySelectorAll(".sc-pane").forEach((p) => p.classList.remove("active"));
+      const k = btn.dataset.ft;
+      document.getElementById(`ft${k.charAt(0).toUpperCase()}${k.slice(1)}`)?.classList.add("active");
     });
   });
 
-  let userInteractingWithStage = false;
-  function makeDraggable(handle) {
-    if (!handle || !sottoHud || !desktop) return;
-    let dragging = false;
-    let startX = 0, startY = 0, origLeft = 0, origTop = 0, lastX = 0;
-
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button")) return;
-      if (window.getComputedStyle(sottoHud).position !== "absolute") return;
-      dragging = true;
-      userInteractingWithStage = true;
-      handle.setPointerCapture(e.pointerId);
-      const hudRect = sottoHud.getBoundingClientRect();
-      const stageRect = desktop.getBoundingClientRect();
-      origLeft = hudRect.left - stageRect.left;
-      origTop = hudRect.top - stageRect.top;
-      sottoHud.classList.add("is-dragging");
-      sottoHud.style.right = "auto";
-      sottoHud.style.left = `${origLeft}px`;
-      sottoHud.style.top = `${origTop}px`;
-      startX = e.clientX;
-      startY = e.clientY;
-      lastX = e.clientX;
-    });
-
-    handle.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const stageRect = desktop.getBoundingClientRect();
-      const hudRect = sottoHud.getBoundingClientRect();
-      const maxX = Math.max(10, stageRect.width - hudRect.width - 10);
-      const maxY = Math.max(10, stageRect.height - hudRect.height - 10);
-      const nextX = Math.min(Math.max(10, origLeft + (e.clientX - startX)), maxX);
-      const nextY = Math.min(Math.max(10, origTop + (e.clientY - startY)), maxY);
-      const vx = e.clientX - lastX;
-      lastX = e.clientX;
-      const tilt = reducedMotion ? 0 : Math.max(-2.5, Math.min(2.5, vx * 0.14));
-      sottoHud.style.left = `${nextX}px`;
-      sottoHud.style.top = `${nextY}px`;
-      sottoHud.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
-    });
-
-    function endDrag() {
-      if (!dragging) return;
-      dragging = false;
-      userInteractingWithStage = false;
-      sottoHud.classList.remove("is-dragging");
-      sottoHud.style.transform = "rotate(0deg)";
-      const stageRect = desktop.getBoundingClientRect();
-      const hudRect = sottoHud.getBoundingClientRect();
-      let left = parseFloat(sottoHud.style.left) || 20;
-      let top = parseFloat(sottoHud.style.top) || 20;
-      const maxX = Math.max(16, stageRect.width - hudRect.width - 16);
-      const maxY = Math.max(16, stageRect.height - hudRect.height - 16);
-      if (left < 38) left = 16;
-      else if (maxX - left < 38) left = maxX;
-      if (top < 38) top = 16;
-      else if (maxY - top < 38) top = maxY;
-      sottoHud.style.left = `${left}px`;
-      sottoHud.style.top = `${top}px`;
+  const snipBox = document.getElementById("snippetPreview");
+  const toggleMdBtn = document.getElementById("toggleMdBtn");
+  let mdRawMode = false;
+  let notePlain = "[10:12] Reviewed rollout timeline with Maya.\n[10:15] Confirmed installers build via GitHub Actions.";
+  function renderSnipBox() {
+    if (!snipBox) return;
+    if (mdRawMode) {
+      snipBox.classList.add("raw-md");
+      snipBox.textContent = `# Weekly Sync\n\n${notePlain.split("\n").map((l) => "- " + l).join("\n")}`;
+    } else {
+      snipBox.classList.remove("raw-md");
+      snipBox.textContent = notePlain;
     }
-    handle.addEventListener("pointerup", endDrag);
-    handle.addEventListener("pointercancel", endDrag);
   }
-  makeDraggable(document.getElementById("hudDragHead"));
-  makeDraggable(document.getElementById("hudDragPill"));
+  document.querySelectorAll("[data-snip]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      notePlain = `${notePlain}\n[${fmtTimer(secs)}] ${btn.dataset.snip}`;
+      renderSnipBox();
+      showToast("Snippet added");
+    });
+  });
+  toggleMdBtn?.addEventListener("click", () => {
+    mdRawMode = !mdRawMode;
+    toggleMdBtn.textContent = mdRawMode ? "View formatted" : "View raw .md";
+    renderSnipBox();
+  });
 
-  let callSec = 12 * 60 + 48;
-  const pillTimer = document.getElementById("pillTimer");
-  if (pillTimer && !reducedMotion) {
-    setInterval(() => {
-      callSec += 1;
-      const m = String(Math.floor(callSec / 60)).padStart(2, "0");
-      const s = String(callSec % 60).padStart(2, "0");
-      pillTimer.textContent = `${m}:${s}`;
-    }, 1000);
-  }
+  // Voice filtering toggle
+  document.querySelectorAll("[data-vf]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-vf]").forEach((b) => b.classList.toggle("active", b === btn));
+      const showRaw = btn.dataset.vf === "raw";
+      document.querySelectorAll("#vfList .vf-drop").forEach((li) => { li.hidden = !showRaw; });
+      const lbl = document.getElementById("vfBarLabel");
+      if (lbl) lbl.textContent = showRaw ? "Showing 3 filtered-out junk clips" : "4 noisy clips skipped";
+    });
+  });
 
+  // Grounded AI comparison toggle
+  document.querySelectorAll("[data-gf]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-gf]").forEach((b) => b.classList.toggle("active", b === btn));
+      const out = document.getElementById("gfOut");
+      const badge = document.getElementById("gfBadge");
+      if (!out || !badge) return;
+      if (btn.dataset.gf === "grounded") {
+        badge.textContent = "Verified";
+        badge.style.color = "";
+        out.innerHTML = "<p><strong>Sotto:</strong> Not mentioned in your notes.</p><p class=\"gf-sub\">Your note covers release timing and Whisper testing, with no dollar figure listed.</p>";
+      } else {
+        badge.textContent = "Unverified";
+        badge.style.color = "#92400e";
+        out.innerHTML = "<p><strong class=\"gf-warn\">Model guess:</strong> You approved a $45,000 Q4 launch budget during Tuesday's review.</p><p class=\"gf-sub\">No budget exists in the note. Without Grounded Mode, small models fill gaps confidently.</p>";
+      }
+    });
+  });
+
+  // Setup OS tabs
   function selectInstallTab(key) {
     document.querySelectorAll(".ig-tab").forEach((b) => b.classList.toggle("active", b.dataset.ig === key));
     document.querySelectorAll(".ig-pane").forEach((p) => p.classList.remove("active"));
     document.getElementById(`ig${key.charAt(0).toUpperCase()}${key.slice(1)}`)?.classList.add("active");
   }
-  document.querySelectorAll(".ig-tab").forEach((btn) => {
-    btn.addEventListener("click", () => selectInstallTab(btn.dataset.ig));
-  });
+  document.querySelectorAll(".ig-tab").forEach((btn) => btn.addEventListener("click", () => selectInstallTab(btn.dataset.ig)));
 
-  document.querySelectorAll(".cmd-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".cmd-tab").forEach((b) => b.classList.toggle("active", b === btn));
-      document.querySelectorAll(".cmd-pane").forEach((p) => p.classList.remove("active"));
-      const k = btn.dataset.cmd;
-      document.getElementById(`cmd${k.charAt(0).toUpperCase()}${k.slice(1)}`)?.classList.add("active");
-    });
-  });
-
+  // Copy buttons
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const target = document.getElementById(btn.dataset.copyTarget);
-      if (!target) return;
+      const el = document.getElementById(btn.dataset.copyTarget);
+      if (!el) return;
       try {
-        await navigator.clipboard.writeText(target.textContent);
+        await navigator.clipboard.writeText(el.textContent);
         const orig = btn.textContent;
         btn.textContent = "Copied";
         showToast("Copied to clipboard");
@@ -286,67 +314,53 @@
     });
   });
 
-  const AD_DISMISS_KEY = "sotto.site.adDismissed";
-  const adCard = document.getElementById("funnyAdCard");
-  const adTitle = document.getElementById("adTitle");
-  const adCopy = document.getElementById("adCopy");
-  const adVariants = [
+  // Tasteful 15s corner note card (session-scoped, pauses on hidden tab or interaction)
+  const AD_KEY = "sotto.site.noteDismissed";
+  const cn = document.getElementById("cornerNote");
+  const cnTitle = document.getElementById("cnTitle");
+  const cnCopy = document.getElementById("cnCopy");
+  const notes = [
     {
-      title: "Still here? Your laptop fan sends its regards.",
-      copy: "In the last 12 seconds, an Electron overlay just ate 1.4 GB of RAM and invited 'Notetaker Bot #4' to your family group chat. Sotto stays out of both."
+      title: "Still scrolling? Your laptop fan says hi.",
+      copy: "While you read this, an Electron overlay quietly borrowed 1.4 GB of RAM and invited a bot to your standup. Sotto skips both."
     },
     {
-      title: "Plot twist: hiding a window shouldn't cost $149/mo.",
-      copy: "Someone out there is paying a car-insurance bill every month for a sticky note that hides from Zoom. Sotto is 191.7 KB raw UI and MIT licensed."
-    },
-    {
-      title: "Unpaid PSA: stop reading and test the damn thing.",
-      copy: "No sign-up form. No credit card. No creepy cloud upload of your screen. Just a tiny Rust overlay that quietly minds its business on your monitor."
+      title: "Hiding a window shouldn't cost $149 a month.",
+      copy: "That's a real subscription price out there for a floating sticky note. Sotto is 191.7 KB raw UI and MIT licensed."
     }
   ];
-
-  function openFunnyAd(forceVariant) {
-    if (!adCard) return;
-    const pick = adVariants[typeof forceVariant === "number" ? forceVariant % adVariants.length : Math.floor(Math.random() * adVariants.length)];
-    if (adTitle) adTitle.textContent = pick.title;
-    if (adCopy) adCopy.textContent = pick.copy;
-    adCard.classList.add("show");
-    adCard.setAttribute("aria-hidden", "false");
+  function showCornerNote() {
+    if (!cn) return;
+    const pick = notes[Math.floor(Math.random() * notes.length)];
+    if (cnTitle) cnTitle.textContent = pick.title;
+    if (cnCopy) cnCopy.textContent = pick.copy;
+    cn.classList.add("show");
+    cn.setAttribute("aria-hidden", "false");
   }
-  function closeFunnyAd(remember) {
-    if (!adCard) return;
-    adCard.classList.remove("show");
-    adCard.setAttribute("aria-hidden", "true");
-    if (remember) {
-      try { sessionStorage.setItem(AD_DISMISS_KEY, "1"); } catch (_) {}
-    }
+  function hideCornerNote(remember) {
+    if (!cn) return;
+    cn.classList.remove("show");
+    cn.setAttribute("aria-hidden", "true");
+    if (remember) { try { sessionStorage.setItem(AD_KEY, "1"); } catch (_) {} }
   }
-  document.getElementById("adCloseX")?.addEventListener("click", () => closeFunnyAd(true));
-  document.getElementById("adDismissBtn")?.addEventListener("click", () => {
-    closeFunnyAd(true);
-    showToast("Respect. May your fans stay quiet.");
-  });
-  document.getElementById("adCtaBtn")?.addEventListener("click", () => closeFunnyAd(true));
-  document.getElementById("replayAdBtn")?.addEventListener("click", () => openFunnyAd());
+  document.getElementById("cnCloseBtn")?.addEventListener("click", () => hideCornerNote(true));
+  document.getElementById("cnDismissBtn")?.addEventListener("click", () => hideCornerNote(true));
+  document.getElementById("replayAdBtn")?.addEventListener("click", showCornerNote);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && adCard?.classList.contains("show")) closeFunnyAd(true);
+    if (e.key === "Escape" && cn?.classList.contains("show")) hideCornerNote(true);
   });
 
-  let adDismissed = false;
-  try { adDismissed = sessionStorage.getItem(AD_DISMISS_KEY) === "1"; } catch (_) {}
-  if (!adDismissed) {
-    let dwellMs = 0;
-    const adTicker = setInterval(() => {
-      if (document.visibilityState === "visible" && !userInteractingWithStage) {
-        dwellMs += 500;
-      }
-      if (dwellMs >= 12000) {
-        clearInterval(adTicker);
-        openFunnyAd();
-      }
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem(AD_KEY) === "1"; } catch (_) {}
+  if (!dismissed) {
+    let dwell = 0;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible" && !interacting) dwell += 500;
+      if (dwell >= 15000) { clearInterval(t); showCornerNote(); }
     }, 500);
   }
 
+  // OS detection + GitHub Releases lookup
   async function detectOS() {
     const ua = navigator.userAgent.toLowerCase();
     const plat = (navigator.platform || "").toLowerCase();
@@ -368,23 +382,18 @@
   document.querySelectorAll(".dl-link").forEach((a) => {
     a.href = releasesPage;
     a.addEventListener("click", () => {
-      if (a.href.includes("/releases/download/")) {
-        showToast(`Downloading ${a.dataset.label}`);
-      }
+      if (a.href.includes("/releases/download/")) showToast(`Downloading ${a.dataset.label}`);
     });
   });
 
   async function init() {
     const detected = await detectOS();
     if (detected.key) {
-      const card = document.querySelector(`.dl-cell[data-os="${detected.key}"]`);
+      const card = document.querySelector(`.dl-card[data-os="${detected.key}"]`);
       if (card) {
         card.classList.add("recommended");
-        const firstBtn = card.querySelector(".dl-link");
-        if (firstBtn) {
-          firstBtn.classList.remove("btn-outline");
-          firstBtn.classList.add("btn-solid");
-        }
+        const first = card.querySelector(".dl-link");
+        if (first) { first.classList.remove("btn-secondary"); first.classList.add("btn-primary"); }
       }
       const lbl = document.getElementById("primaryDownloadLabel");
       if (lbl) lbl.textContent = detected.label;
@@ -393,42 +402,35 @@
       else if (detected.key === "linux") selectInstallTab("linux");
     }
 
-    const statusPill = document.getElementById("releaseStatusPill");
+    const pill = document.getElementById("releaseStatusPill");
     const banner = document.getElementById("releaseBanner");
     try {
       const res = await fetch(`https://api.github.com/repos/${cfg.githubRepo}/releases/latest`);
       if (!res.ok) {
-        if (statusPill) statusPill.textContent = "Source & demo ready";
+        if (pill) pill.textContent = "Source & demo ready";
         if (banner) {
           banner.classList.remove("hidden");
-          banner.textContent = `No published GitHub Release yet for ${cfg.githubRepo}. Push tag v${cfg.version} to build installers automatically, or open the browser demo / build from source below.`;
+          banner.textContent = `No published GitHub Release yet for ${cfg.githubRepo}. Push tag v${cfg.version} to build installers automatically, or open the Browser Demo.`;
         }
         return;
       }
       const rel = await res.json();
       const assets = Array.isArray(rel.assets) ? rel.assets : [];
       if (rel.tag_name) {
-        if (navVersion) navVersion.textContent = rel.tag_name;
-        if (heroBuildTag) heroBuildTag.textContent = rel.tag_name;
-        if (statusPill) {
-          statusPill.textContent = `${rel.tag_name} live`;
-          statusPill.classList.add("is-live");
-        }
-        const dateStr = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+        if (pill) { pill.textContent = `${rel.tag_name} live`; pill.classList.add("is-live"); }
+        const d = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
         const meta = document.getElementById("releaseMetaNote");
-        if (meta) meta.textContent = `Latest release: ${rel.tag_name}${dateStr ? " · " + dateStr : ""} · Native installers for Windows, macOS, and Linux.`;
+        if (meta) meta.textContent = `${rel.tag_name}${d ? " · " + d : ""} · Free & MIT · Windows, macOS, and Linux`;
       }
-
-      const matchAsset = (kind) => {
-        if (kind === "nsis") return assets.find((x) => /-setup\.exe$/i.test(x.name));
-        if (kind === "msi") return assets.find((x) => /\.msi$/i.test(x.name));
-        if (kind === "mac-arm") return assets.find((x) => /(aarch64|arm64).*\.dmg$/i.test(x.name));
-        if (kind === "mac-intel") return assets.find((x) => /(x64|x86_64).*\.dmg$/i.test(x.name));
-        if (kind === "appimage") return assets.find((x) => /\.AppImage$/i.test(x.name));
-        if (kind === "deb") return assets.find((x) => /\.deb$/i.test(x.name));
+      const matchAsset = (k) => {
+        if (k === "nsis") return assets.find((x) => /-setup\.exe$/i.test(x.name));
+        if (k === "msi") return assets.find((x) => /\.msi$/i.test(x.name));
+        if (k === "mac-arm") return assets.find((x) => /(aarch64|arm64).*\.dmg$/i.test(x.name));
+        if (k === "mac-intel") return assets.find((x) => /(x64|x86_64).*\.dmg$/i.test(x.name));
+        if (k === "appimage") return assets.find((x) => /\.AppImage$/i.test(x.name));
+        if (k === "deb") return assets.find((x) => /\.deb$/i.test(x.name));
         return null;
       };
-
       document.querySelectorAll(".dl-link").forEach((a) => {
         const hit = matchAsset(a.dataset.asset);
         if (hit?.browser_download_url) {
@@ -437,14 +439,13 @@
           a.textContent = `Download ${a.dataset.label}${mb}`;
         }
       });
-
-      const topMatch = detected.asset ? matchAsset(detected.asset) : null;
-      if (topMatch?.browser_download_url) {
+      const topHit = detected.asset ? matchAsset(detected.asset) : null;
+      if (topHit?.browser_download_url) {
         const btn = document.getElementById("primaryDownloadBtn");
-        if (btn) btn.href = topMatch.browser_download_url;
+        if (btn) btn.href = topHit.browser_download_url;
       }
     } catch (_) {
-      if (statusPill) statusPill.textContent = "See GitHub Releases";
+      if (pill) pill.textContent = "See GitHub Releases";
     }
   }
 
