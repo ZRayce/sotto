@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | Sotto</title>
+  <meta name="description" content="Zero telemetry, zero accounts, local-first storage. How Sotto handles notes, audio, API keys, and website requests.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a href="index.html" class="brand" aria-label="Back to Sotto home">
+        <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="24" height="24">
+        <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="24" height="24">
+        <span class="brand-word">Sotto</span>
+        <span class="brand-ver">LEGAL</span>
+      </a>
+      <nav class="nav" aria-label="Legal navigation">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/ZRayce/sotto" target="_blank" rel="noopener noreferrer" class="nav-ext">GitHub</a>
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch color theme" title="Switch theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="band">
+    <article class="frame section legal-doc">
+      <div class="sec-index mono">LEGAL / PRIVACY POLICY</div>
+      <h1 class="legal-h1">Privacy Policy</h1>
+      <p class="legal-meta mono">Effective Date: December 22, 2026 · Zero Sotto Telemetry · Zero User Accounts</p>
+
+      <div class="legal-callout">
+        <strong>Short Version:</strong> Sotto does not run a backend database, does not require an account, does not upload your screenshots or notes to Sotto servers, and contains zero analytics or tracking scripts.
+      </div>
+
+      <h2>1. Data Stored by the Desktop App</h2>
+      <p>The Sotto desktop application stores your notes, snippets, saved meeting links, UI preferences, optional salted SHA-256 lock PIN hash, and any API keys you voluntarily configure exclusively on your own device inside WebView <code>localStorage</code>. Sotto's maintainers cannot see, access, sell, or recover that data.</p>
+
+      <h2>2. Local vs. Cloud Network Connections</h2>
+      <div class="table-scroll legal-table-wrap">
+        <table class="data-table compact">
+          <thead>
+            <tr>
+              <th>Feature / Mode</th>
+              <th>Where Data Goes</th>
+              <th>Controlled By</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Notes, snippets, rooms, settings</td>
+              <td>Device only (<code>localStorage</code>)</td>
+              <td>You (delete anytime)</td>
+            </tr>
+            <tr>
+              <td>Ollama, LM Studio, local <code>whisper.cpp</code></td>
+              <td><code>127.0.0.1</code> / <code>localhost</code> only</td>
+              <td>Your local machine</td>
+            </tr>
+            <tr>
+              <td>Groq Cloud, Google Gemini, OpenRouter</td>
+              <td>Direct HTTPS from your device to provider using your API key</td>
+              <td>Respective provider privacy policy</td>
+            </tr>
+            <tr>
+              <td>Browser SpeechRecognition</td>
+              <td>OS / browser engine (may use vendor cloud speech service depending on browser)</td>
+              <td>Your browser/OS vendor</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Sotto never silently falls back from a local AI provider to a cloud AI provider if a local request fails.</p>
+
+      <h2>3. Microphone &amp; Audio Handling</h2>
+      <p>Microphone capture starts only after an explicit action (clicking listen, pressing <code>Ctrl+Alt+M</code>, or opting in inside Call Hub). Audio chunks for Groq Cloud Whisper are sent only when you choose Groq Whisper and only after silence trimming; offline <code>whisper.cpp</code> keeps audio on your local machine. Sotto itself does not permanently save raw microphone audio files.</p>
+
+      <h2>4. Website &amp; Browser Demo Data</h2>
+      <p>This website is a static site hosted on Vercel with no Google Analytics, advertising pixels, or tracking cookies. Lightweight technical interactions occur when you visit:</p>
+      <ul>
+        <li><strong>Hosting logs:</strong> Vercel may process standard server request metadata (such as IP address, browser user agent, and timestamp) strictly to deliver the site and maintain security under Vercel's privacy policy.</li>
+        <li><strong>GitHub Releases check:</strong> Your browser sends a direct read-only request to <code>api.github.com/repos/ZRayce/sotto/releases/latest</code> solely to display the newest version number and installer download links.</li>
+        <li><strong>Browser preferences:</strong> The site stores your light/dark theme choice in <code>localStorage</code> and uses <code>sessionStorage</code> so the 12-second satirical popup card stays dismissed during your session.</li>
+      </ul>
+
+      <h2>5. Your Rights &amp; Data Deletion</h2>
+      <p>Because Sotto does not collect or retain personal data on maintainer servers, you can inspect, export (Markdown), or permanently delete all app data locally at any time by clearing app storage or uninstalling Sotto. For data processed by any cloud AI provider you connected, contact that provider directly to exercise GDPR, CCPA, or local privacy rights.</p>
+
+      <h2>6. Children's Privacy</h2>
+      <p>Sotto is a general-purpose productivity utility not directed to children under 13 (or the minimum age required in your jurisdiction).</p>
+
+      <h2>7. Security Disclosures &amp; Contact</h2>
+      <p>Please report potential security issues privately through <a href="https://github.com/ZRayce/sotto/security/advisories" target="_blank" rel="noopener noreferrer">GitHub Security Advisories</a>, or open general privacy questions in <a href="https://github.com/ZRayce/sotto/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>. See also <a href="https://github.com/ZRayce/sotto/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">docs/SECURITY.md</a>.</p>
+
+      <div class="legal-back">
+        <a href="index.html" class="btn btn-outline btn-sm">Back to Sotto Home</a>
+        <a href="terms.html" class="btn btn-ghost btn-sm">Read Terms of Service</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="frame footer-inner">
+      <div class="footer-l">
+        <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="18" height="18">
+        <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="18" height="18">
+        <span class="brand-word">Sotto</span>
+        <span class="mono footer-meta">MIT License · 2026 ZRayce</span>
+      </div>
+      <div class="footer-r mono">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/ZRayce/sotto" target="_blank" rel="noopener noreferrer">Source</a>
+      </div>
+    </div>
+  </footer>
+  <script src="legal.js"></script>
+</body>
+</html>

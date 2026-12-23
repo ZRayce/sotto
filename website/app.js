@@ -1,7 +1,10 @@
 /* Sotto website interactivity
- * Zero dependencies: OS detection, GitHub Releases binding, draggable stage HUD.
+ * Zero dependencies: scroll progress, IntersectionObserver reveals, draggable
+ * snap overlay, live AI stream preview, 12s satirical ad, and GitHub Releases.
  */
 (function () {
+  document.documentElement.classList.add("js-ready");
+
   const cfg = window.SOTTO_SITE_CONFIG || { version: "3.2.0", githubRepo: "ZRayce/sotto", demoUrl: "./demo/" };
   const repoUrl = `https://github.com/${cfg.githubRepo}`;
   const releasesPage = `${repoUrl}/releases`;
@@ -16,10 +19,8 @@
     const el = document.getElementById(id);
     if (el) el.href = repoUrl;
   });
-  ["allReleasesLink", "footerReleasesLink"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.href = releasesPage;
-  });
+  const allRel = document.getElementById("allReleasesLink");
+  if (allRel) allRel.href = releasesPage;
   const srcZipEl = document.getElementById("sourceZipLink");
   if (srcZipEl) srcZipEl.href = sourceZip;
   const secLink = document.getElementById("footerSecurityLink");
@@ -30,6 +31,8 @@
   if (navVersion) navVersion.textContent = `v${cfg.version}`;
   if (heroBuildTag) heroBuildTag.textContent = `v${cfg.version}`;
 
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const toastEl = document.getElementById("siteToast");
   let toastTimer = null;
   function showToast(msg) {
@@ -37,10 +40,9 @@
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
-  // Theme toggle
   const THEME_KEY = "sotto.site.theme";
   const savedTheme = localStorage.getItem(THEME_KEY);
   if (savedTheme === "light" || savedTheme === "dark") {
@@ -54,7 +56,38 @@
     localStorage.setItem(THEME_KEY, next);
   });
 
-  // Desktop stage controls
+  const scrollFill = document.getElementById("scrollFill");
+  let scrollTicking = false;
+  function updateScrollBar() {
+    scrollTicking = false;
+    if (!scrollFill) return;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+    scrollFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  }
+  window.addEventListener("scroll", () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(updateScrollBar);
+    }
+  }, { passive: true });
+  updateScrollBar();
+
+  const revealNodes = document.querySelectorAll(".reveal, #byteCard");
+  if ("IntersectionObserver" in window && !reducedMotion) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+    revealNodes.forEach((n) => obs.observe(n));
+  } else {
+    revealNodes.forEach((n) => n.classList.add("in-view"));
+  }
+
   const desktop = document.getElementById("desktopStage");
   const sottoHud = document.getElementById("sottoHud");
   const callStateLabel = document.getElementById("callStateLabel");
@@ -63,6 +96,11 @@
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b === btn));
       const shared = btn.dataset.view === "shared";
+      if (desktop && !reducedMotion) {
+        desktop.classList.remove("scanning");
+        void desktop.offsetWidth;
+        desktop.classList.add("scanning");
+      }
       desktop?.classList.toggle("is-shared", shared);
       if (callStateLabel) {
         callStateLabel.textContent = shared ? "Shared output: Sotto omitted" : "Window visible locally";
@@ -91,7 +129,38 @@
     });
   });
 
-  // Authentic 4-tab Sotto mockup switcher
+  const streamEl = document.getElementById("aiStreamText");
+  const verifyBadge = document.getElementById("aiVerifyBadge");
+  const sampleReply = "- Confirm Windows WebView2 fallback before tagging.\n- Check macOS ScreenCaptureKit note in docs.\n- Post updated installer link after CI finishes.";
+  let streamTimer = null;
+  let streamDoneOnce = false;
+  function runAiStream() {
+    if (!streamEl) return;
+    clearInterval(streamTimer);
+    if (reducedMotion) {
+      streamEl.textContent = sampleReply;
+      streamEl.classList.remove("is-typing");
+      if (verifyBadge) verifyBadge.textContent = "Verified in note";
+      streamDoneOnce = true;
+      return;
+    }
+    let idx = 0;
+    streamEl.textContent = "";
+    streamEl.classList.add("is-typing");
+    if (verifyBadge) verifyBadge.textContent = "Streaming...";
+    streamTimer = setInterval(() => {
+      idx += 2;
+      streamEl.textContent = sampleReply.slice(0, idx);
+      if (idx >= sampleReply.length) {
+        clearInterval(streamTimer);
+        streamEl.classList.remove("is-typing");
+        if (verifyBadge) verifyBadge.textContent = "Verified in note";
+        streamDoneOnce = true;
+      }
+    }, 22);
+  }
+  document.getElementById("replayAiBtn")?.addEventListener("click", runAiStream);
+
   document.querySelectorAll(".sp-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".sp-tab").forEach((b) => {
@@ -102,50 +171,87 @@
       document.querySelectorAll(".sp-pane").forEach((p) => p.classList.remove("active"));
       const k = btn.dataset.sp;
       document.getElementById(`sp${k.charAt(0).toUpperCase()}${k.slice(1)}`)?.classList.add("active");
+      if (k === "ai" && !streamDoneOnce) runAiStream();
     });
   });
 
-  // Drag Sotto overlay inside the desktop stage (pointer events)
+  let userInteractingWithStage = false;
   function makeDraggable(handle) {
     if (!handle || !sottoHud || !desktop) return;
     let dragging = false;
-    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, lastX = 0;
 
     handle.addEventListener("pointerdown", (e) => {
       if (e.target.closest("button")) return;
       if (window.getComputedStyle(sottoHud).position !== "absolute") return;
       dragging = true;
+      userInteractingWithStage = true;
       handle.setPointerCapture(e.pointerId);
       const hudRect = sottoHud.getBoundingClientRect();
       const stageRect = desktop.getBoundingClientRect();
       origLeft = hudRect.left - stageRect.left;
       origTop = hudRect.top - stageRect.top;
+      sottoHud.classList.add("is-dragging");
       sottoHud.style.right = "auto";
       sottoHud.style.left = `${origLeft}px`;
       sottoHud.style.top = `${origTop}px`;
       startX = e.clientX;
       startY = e.clientY;
+      lastX = e.clientX;
     });
 
     handle.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       const stageRect = desktop.getBoundingClientRect();
       const hudRect = sottoHud.getBoundingClientRect();
-      const maxX = Math.max(8, stageRect.width - hudRect.width - 8);
-      const maxY = Math.max(8, stageRect.height - hudRect.height - 8);
-      const nextX = Math.min(Math.max(8, origLeft + (e.clientX - startX)), maxX);
-      const nextY = Math.min(Math.max(8, origTop + (e.clientY - startY)), maxY);
+      const maxX = Math.max(10, stageRect.width - hudRect.width - 10);
+      const maxY = Math.max(10, stageRect.height - hudRect.height - 10);
+      const nextX = Math.min(Math.max(10, origLeft + (e.clientX - startX)), maxX);
+      const nextY = Math.min(Math.max(10, origTop + (e.clientY - startY)), maxY);
+      const vx = e.clientX - lastX;
+      lastX = e.clientX;
+      const tilt = reducedMotion ? 0 : Math.max(-2.5, Math.min(2.5, vx * 0.14));
       sottoHud.style.left = `${nextX}px`;
       sottoHud.style.top = `${nextY}px`;
+      sottoHud.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
     });
 
-    handle.addEventListener("pointerup", () => { dragging = false; });
-    handle.addEventListener("pointercancel", () => { dragging = false; });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      userInteractingWithStage = false;
+      sottoHud.classList.remove("is-dragging");
+      sottoHud.style.transform = "rotate(0deg)";
+      const stageRect = desktop.getBoundingClientRect();
+      const hudRect = sottoHud.getBoundingClientRect();
+      let left = parseFloat(sottoHud.style.left) || 20;
+      let top = parseFloat(sottoHud.style.top) || 20;
+      const maxX = Math.max(16, stageRect.width - hudRect.width - 16);
+      const maxY = Math.max(16, stageRect.height - hudRect.height - 16);
+      if (left < 38) left = 16;
+      else if (maxX - left < 38) left = maxX;
+      if (top < 38) top = 16;
+      else if (maxY - top < 38) top = maxY;
+      sottoHud.style.left = `${left}px`;
+      sottoHud.style.top = `${top}px`;
+    }
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", endDrag);
   }
   makeDraggable(document.getElementById("hudDragHead"));
   makeDraggable(document.getElementById("hudDragPill"));
 
-  // Install guide OS tabs
+  let callSec = 12 * 60 + 48;
+  const pillTimer = document.getElementById("pillTimer");
+  if (pillTimer && !reducedMotion) {
+    setInterval(() => {
+      callSec += 1;
+      const m = String(Math.floor(callSec / 60)).padStart(2, "0");
+      const s = String(callSec % 60).padStart(2, "0");
+      pillTimer.textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
   function selectInstallTab(key) {
     document.querySelectorAll(".ig-tab").forEach((b) => b.classList.toggle("active", b.dataset.ig === key));
     document.querySelectorAll(".ig-pane").forEach((p) => p.classList.remove("active"));
@@ -155,7 +261,6 @@
     btn.addEventListener("click", () => selectInstallTab(btn.dataset.ig));
   });
 
-  // Build / self-host command tabs
   document.querySelectorAll(".cmd-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".cmd-tab").forEach((b) => b.classList.toggle("active", b === btn));
@@ -165,7 +270,6 @@
     });
   });
 
-  // Copy buttons
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const target = document.getElementById(btn.dataset.copyTarget);
@@ -182,7 +286,67 @@
     });
   });
 
-  // OS detection (with Apple Silicon architecture hint when supported)
+  const AD_DISMISS_KEY = "sotto.site.adDismissed";
+  const adCard = document.getElementById("funnyAdCard");
+  const adTitle = document.getElementById("adTitle");
+  const adCopy = document.getElementById("adCopy");
+  const adVariants = [
+    {
+      title: "Still here? Your laptop fan sends its regards.",
+      copy: "In the last 12 seconds, an Electron overlay just ate 1.4 GB of RAM and invited 'Notetaker Bot #4' to your family group chat. Sotto stays out of both."
+    },
+    {
+      title: "Plot twist: hiding a window shouldn't cost $149/mo.",
+      copy: "Someone out there is paying a car-insurance bill every month for a sticky note that hides from Zoom. Sotto is 191.7 KB raw UI and MIT licensed."
+    },
+    {
+      title: "Unpaid PSA: stop reading and test the damn thing.",
+      copy: "No sign-up form. No credit card. No creepy cloud upload of your screen. Just a tiny Rust overlay that quietly minds its business on your monitor."
+    }
+  ];
+
+  function openFunnyAd(forceVariant) {
+    if (!adCard) return;
+    const pick = adVariants[typeof forceVariant === "number" ? forceVariant % adVariants.length : Math.floor(Math.random() * adVariants.length)];
+    if (adTitle) adTitle.textContent = pick.title;
+    if (adCopy) adCopy.textContent = pick.copy;
+    adCard.classList.add("show");
+    adCard.setAttribute("aria-hidden", "false");
+  }
+  function closeFunnyAd(remember) {
+    if (!adCard) return;
+    adCard.classList.remove("show");
+    adCard.setAttribute("aria-hidden", "true");
+    if (remember) {
+      try { sessionStorage.setItem(AD_DISMISS_KEY, "1"); } catch (_) {}
+    }
+  }
+  document.getElementById("adCloseX")?.addEventListener("click", () => closeFunnyAd(true));
+  document.getElementById("adDismissBtn")?.addEventListener("click", () => {
+    closeFunnyAd(true);
+    showToast("Respect. May your fans stay quiet.");
+  });
+  document.getElementById("adCtaBtn")?.addEventListener("click", () => closeFunnyAd(true));
+  document.getElementById("replayAdBtn")?.addEventListener("click", () => openFunnyAd());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && adCard?.classList.contains("show")) closeFunnyAd(true);
+  });
+
+  let adDismissed = false;
+  try { adDismissed = sessionStorage.getItem(AD_DISMISS_KEY) === "1"; } catch (_) {}
+  if (!adDismissed) {
+    let dwellMs = 0;
+    const adTicker = setInterval(() => {
+      if (document.visibilityState === "visible" && !userInteractingWithStage) {
+        dwellMs += 500;
+      }
+      if (dwellMs >= 12000) {
+        clearInterval(adTicker);
+        openFunnyAd();
+      }
+    }, 500);
+  }
+
   async function detectOS() {
     const ua = navigator.userAgent.toLowerCase();
     const plat = (navigator.platform || "").toLowerCase();
@@ -237,7 +401,7 @@
         if (statusPill) statusPill.textContent = "Source & demo ready";
         if (banner) {
           banner.classList.remove("hidden");
-          banner.textContent = `No published GitHub Release yet for ${cfg.githubRepo}. Push tag v${cfg.version} to build installers automatically, or run the browser demo / build from source below.`;
+          banner.textContent = `No published GitHub Release yet for ${cfg.githubRepo}. Push tag v${cfg.version} to build installers automatically, or open the browser demo / build from source below.`;
         }
         return;
       }

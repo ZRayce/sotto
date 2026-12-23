@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service | Sotto</title>
+  <meta name="description" content="Terms of Service, acceptable use, call-recording consent obligations, warranty disclaimer, and limitation of liability for Sotto.">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a href="index.html" class="brand" aria-label="Back to Sotto home">
+        <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="24" height="24">
+        <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="24" height="24">
+        <span class="brand-word">Sotto</span>
+        <span class="brand-ver">LEGAL</span>
+      </a>
+      <nav class="nav" aria-label="Legal navigation">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/ZRayce/sotto" target="_blank" rel="noopener noreferrer" class="nav-ext">GitHub</a>
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch color theme" title="Switch theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="band">
+    <article class="frame section legal-doc">
+      <div class="sec-index mono">LEGAL / TERMS OF SERVICE</div>
+      <h1 class="legal-h1">Terms of Service</h1>
+      <p class="legal-meta mono">Effective Date: December 22, 2026 · Software Version: v3.2.0 · Maintainer: ZRayce (Sotto Project)</p>
+
+      <div class="legal-callout">
+        <strong>Plain-English Summary:</strong> Sotto is free, open-source note-taking and call-companion software provided "as is." You control what you record, transcribe, or send to any AI provider, and you are solely responsible for getting consent from other participants and following applicable laws, workplace policies, NDAs, and exam rules.
+      </div>
+
+      <h2>1. Acceptance of Terms</h2>
+      <p>By downloading, installing, accessing, or using the Sotto desktop application, browser demo, documentation, or website (collectively, "Sotto"), you agree to these Terms of Service ("Terms") and the <a href="privacy.html">Privacy Policy</a>. If you do not agree, do not download or use Sotto.</p>
+
+      <h2>2. Open-Source License &amp; Branding</h2>
+      <p>The Sotto source code in the repository <code>ZRayce/sotto</code> is licensed under the <a href="https://github.com/ZRayce/sotto/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. Nothing in these Terms restricts rights granted by the MIT License for copying, modifying, or distributing the source code. Project branding, logos, icons, and website artwork remain attributed to the Sotto maintainer (ZRayce) and must not be used to falsely imply endorsement of derivative or third-party products.</p>
+
+      <h2>3. Acceptable Use &amp; Prohibited Misconduct</h2>
+      <p>Sotto is built for legitimate productivity, note-taking, call preparation, and personal summarization. You agree that you will <strong>not</strong> use Sotto to:</p>
+      <ul>
+        <li>Violate any local, national, or international law, including wiretapping, eavesdropping, privacy, data-protection, or computer-misuse laws;</li>
+        <li>Breach academic integrity rules, proctored examination policies, technical-interview agreements, employment contracts, or non-disclosure agreements (NDAs);</li>
+        <li>Record, transcribe, intercept, or process anyone's voice, screen, or confidential information without all legally required permissions;</li>
+        <li>Submit unlawful, defamatory, infringing, or harmful material to any third-party AI API connected through Sotto;</li>
+        <li>Circumvent authentication, rate limits, or safety controls of third-party providers or services.</li>
+      </ul>
+
+      <h2>4. Call Recording &amp; Transcription Consent (Your Responsibility)</h2>
+      <p>Recording and transcription laws vary significantly by jurisdiction. Some jurisdictions require consent from one party, while others require <strong>explicit prior consent from every participant</strong> (all-party / two-party consent laws, as well as data-protection rules such as GDPR, UK GDPR, and similar national statutes). You are solely responsible for determining which laws apply to your call, notifying participants, obtaining all required consents before activating voice listening or transcription, and deleting notes when required by law or policy.</p>
+
+      <h2>5. Honest Technical Limits (Capture Exclusion &amp; AI Output)</h2>
+      <ul>
+        <li><strong>Capture Exclusion:</strong> On supported Windows 10 (2004+) and Windows 11 systems, Sotto requests Win32 <code>SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)</code> (falling back to <code>WDA_MONITOR</code> on older builds). On macOS, Sotto sets <code>NSWindowSharingNone</code>, whose behavior varies across ScreenCaptureKit clients. Linux X11 and Wayland provide no standard exclusion flag. Sotto makes <strong>no guarantee of invisibility, undetectability, or compatibility</strong> with any screen-sharing, recording, or proctoring software, and cannot block physical cameras, external HDMI capture cards, or OS inspection tools.</li>
+        <li><strong>AI Accuracy:</strong> Strict Grounded Mode, low temperature settings, client-side verification badges, and Whisper filtering reduce hallucinations but cannot eliminate them. AI-generated summaries, drafts, and transcripts may contain errors or omissions. Do not rely on Sotto for medical, legal, financial, safety-critical, or emergency decisions.</li>
+      </ul>
+
+      <h2>6. Third-Party Services &amp; Bring-Your-Own Keys</h2>
+      <p>Sotto allows you to connect local engines (such as Ollama, LM Studio, or <code>whisper.cpp</code>) or third-party cloud APIs (such as Groq Cloud, Google Gemini, or OpenRouter) using your own API keys. Sotto does not resell, proxy, inspect, or insure those services. Your use of any third-party provider is governed solely by that provider's terms and privacy policy. All third-party product names (including Google Meet, Zoom, Discord, Microsoft Teams, Slack, Groq, Gemini, OpenRouter, Ollama, and LM Studio) belong to their respective owners; Sotto is an independent project and is not affiliated with or endorsed by them.</p>
+
+      <h2>7. Local Storage &amp; Security</h2>
+      <p>Sotto stores notes, snippets, settings, and any API keys you enter inside local WebView storage (<code>localStorage</code>) on your device. Because OS-profile local storage is not encrypted at rest by Sotto, you are responsible for protecting your device account, avoiding shared machines for sensitive keys, rotating API keys as needed, and maintaining backups of notes you wish to keep.</p>
+
+      <h2>8. Disclaimer of Warranties</h2>
+      <p class="legal-caps"><strong>TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, SOTTO, ITS SOURCE CODE, INSTALLERS, WEBSITE, AND BROWSER DEMO ARE PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, ACCURACY, SECURITY, UNINTERRUPTED AVAILABILITY, AND NON-INFRINGEMENT. YOU ASSUME ALL RISK AS TO THE QUALITY, LEGALITY, AND PERFORMANCE OF SOTTO.</strong></p>
+
+      <h2>9. Limitation of Liability</h2>
+      <p class="legal-caps"><strong>TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL ZRAYCE, THE SOTTO MAINTAINERS, OR CONTRIBUTORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR ANY LOSS OF DATA, PROFITS, REVENUE, EMPLOYMENT, ACADEMIC STANDING, REPUTATION, OR BUSINESS INTERRUPTION, ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO USE SOTTO, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. BECAUSE SOTTO IS PROVIDED FREE OF CHARGE, THE TOTAL AGGREGATE LIABILITY OF THE MAINTAINERS AND CONTRIBUTORS FOR ALL CLAIMS COMBINED SHALL NOT EXCEED THE GREATER OF (A) THE AMOUNT YOU ACTUALLY PAID TO THE MAINTAINERS FOR SOTTO IN THE TWELVE (12) MONTHS BEFORE THE CLAIM, OR (B) TEN U.S. DOLLARS ($10.00).</strong></p>
+      <p>Some jurisdictions do not allow certain warranty disclaimers or liability exclusions for consumers. Where mandatory law applies, those statutory rights remain unaffected and liability is limited to the minimum extent permitted by law.</p>
+
+      <h2>10. Indemnification</h2>
+      <p>To the extent permitted by law, you agree to defend, indemnify, and hold harmless ZRayce and Sotto contributors from any claims, liabilities, damages, fines, losses, or reasonable legal costs arising out of your breach of these Terms, your unlawful recording or processing of communications, your violation of any NDA, exam rule, or workplace policy, or your misuse of third-party APIs connected through Sotto.</p>
+
+      <h2>11. Changes, Severability &amp; Termination</h2>
+      <p>These Terms may be updated as Sotto evolves. Continued use after an updated Effective Date constitutes acceptance of the revised Terms. If any provision is found unenforceable, the remaining provisions remain in full force. Failure to enforce a provision does not waive the right to enforce it later. You may stop using Sotto at any time by uninstalling it and clearing local storage.</p>
+
+      <h2>12. Governing Law &amp; Contact</h2>
+      <p>These Terms are governed by applicable laws in the maintainer's principal jurisdiction, without regard to conflict-of-laws principles, except where mandatory consumer-protection laws in your country of residence apply. Questions, takedown requests, or legal notices may be submitted publicly via <a href="https://github.com/ZRayce/sotto/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> or privately via <a href="https://github.com/ZRayce/sotto/security/advisories" target="_blank" rel="noopener noreferrer">GitHub Security Advisories</a>.</p>
+
+      <div class="legal-back">
+        <a href="index.html" class="btn btn-outline btn-sm">Back to Sotto Home</a>
+        <a href="privacy.html" class="btn btn-ghost btn-sm">Read Privacy Policy</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="frame footer-inner">
+      <div class="footer-l">
+        <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="18" height="18">
+        <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="18" height="18">
+        <span class="brand-word">Sotto</span>
+        <span class="mono footer-meta">MIT License · 2026 ZRayce</span>
+      </div>
+      <div class="footer-r mono">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com/ZRayce/sotto" target="_blank" rel="noopener noreferrer">Source</a>
+      </div>
+    </div>
+  </footer>
+  <script src="legal.js"></script>
+</body>
+</html>

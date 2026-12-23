@@ -15,7 +15,7 @@
   <strong><a href="https://github.com/ZRayce/sotto/releases">Download Installers</a></strong> ·
   <strong><a href="docs/DEPLOY_VERCEL.md">Host Download Site on Vercel</a></strong> ·
   <strong><a href="marketing/MARKETING_KIT.md">Marketing Kit</a></strong> ·
-  <strong><a href="docs/SECURITY.md">Security Notes</a></strong>
+  <strong><a href="docs/SECURITY.md">Security</a></strong> · <strong><a href="docs/TERMS.md">Terms</a></strong> · <strong><a href="docs/PRIVACY.md">Privacy</a></strong>
 </p>
 
 **Sotto** *(from sotto voce: spoken quietly as an aside)* is a lightweight, frosted-glass floating call companion built with **Rust**, **Tauri v2**, and zero-bundler vanilla HTML/CSS/JS. Keep your notes, reusable snippets, voice transcripts, and grounded local or cloud AI beside Google Meet, Discord, Zoom, and Teams without dragging Electron or heavy RAM overhead onto your call.
