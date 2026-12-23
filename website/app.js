@@ -7,6 +7,10 @@
   const sourceZip = `${repoUrl}/archive/refs/heads/main.zip`;
   const isFile = window.location.protocol === "file:";
   const demoHref = isFile ? "../src/index.html" : (cfg.demoPath || "/demo");
+  if (!isFile) {
+    document.querySelectorAll('a[href="terms.html"]').forEach((a) => { a.href = "/terms"; });
+    document.querySelectorAll('a[href="privacy.html"]').forEach((a) => { a.href = "/privacy"; });
+  }
 
   ["navDemoLink", "liveDemoLink", "secondaryDemoLink", "bottomDemoLink", "footerDemoLink", "cnDemoLink"].forEach((id) => {
     const el = document.getElementById(id);
@@ -279,11 +283,11 @@
       if (!out || !badge) return;
       if (btn.dataset.gf === "grounded") {
         badge.textContent = "Verified";
-        badge.style.color = "";
+        badge.classList.remove("is-warn");
         out.innerHTML = "<p><strong>Sotto:</strong> Not mentioned in your notes.</p><p class=\"gf-sub\">Your note covers release timing and Whisper testing, with no dollar figure listed.</p>";
       } else {
         badge.textContent = "Unverified";
-        badge.style.color = "#92400e";
+        badge.classList.add("is-warn");
         out.innerHTML = "<p><strong class=\"gf-warn\">Model guess:</strong> You approved a $45,000 Q4 launch budget during Tuesday's review.</p><p class=\"gf-sub\">No budget exists in the note. Without Grounded Mode, small models fill gaps confidently.</p>";
       }
     });
@@ -326,7 +330,7 @@
     },
     {
       title: "Hiding a window shouldn't cost $149 a month.",
-      copy: "That's a real subscription price out there for a floating sticky note. Sotto is 191.7 KB raw UI and MIT licensed."
+      copy: "That's a real subscription price out there for a floating sticky note. Sotto is 191.8 KB raw UI and MIT licensed."
     }
   ];
   function showCornerNote() {

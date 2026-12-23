@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sotto: Your quiet aside for live calls</title>
   <meta name="description" content="A lightweight floating overlay for Google Meet, Zoom, Discord, and Teams. Notes, filtered voice transcripts, and local or cloud AI with no call bots. MIT licensed.">
-  <meta name="theme-color" content="#FBFBF9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0D0E11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#EAE7E1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Sotto: Your quiet aside for live calls">
-  <meta property="og:description" content="Tiny Rust and Tauri v2 call overlay (191.7 KB raw UI). Capture exclusion on Windows, offline Ollama or Groq AI, zero meeting bots.">
+  <meta property="og:description" content="Tiny Rust and Tauri v2 call overlay (191.8 KB raw UI). Capture exclusion on Windows, offline Ollama or Groq AI, zero meeting bots.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="/assets/og-preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -66,7 +66,7 @@
         </div>
 
         <p class="hero-meta" id="releaseMetaNote">
-          Free and open source (MIT) · Windows, macOS, and Linux · 191.7 KB raw UI
+          Free and open source (MIT) · Windows, macOS, and Linux · 191.8 KB raw UI
         </p>
       </div>
 
@@ -223,8 +223,8 @@
 
           <p class="stage-tip" id="stageTip">Try typing a note, clicking <strong>+ Time</strong>, or switching to <strong>Split compare</strong> to see capture exclusion.</p>
 
-          <div class="seg-group" role="group" aria-label="Backdrop lighting">
-            <button type="button" class="seg-btn active" data-wp="day">Day</button>
+          <div class="seg-group" role="group" aria-label="Preview backdrop lighting">
+            <button type="button" class="seg-btn active" data-wp="day">Soft Day</button>
             <button type="button" class="seg-btn" data-wp="night">Night</button>
           </div>
         </div>
@@ -261,7 +261,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
           </div>
           <h3>Light on modest laptops</h3>
-          <p>Built on Tauri v2 and Rust with 191.7 KB of raw frontend code. Reuses your OS WebView instead of shipping another Chromium browser.</p>
+          <p>Built on Tauri v2 and Rust with 191.8 KB of raw frontend code. Reuses your OS WebView instead of shipping another Chromium browser.</p>
         </article>
 
         <article class="trio-item reveal">
@@ -406,7 +406,7 @@
               </tr>
               <tr>
                 <td>Footprint</td>
-                <td class="is-sotto">191.7 KB raw UI (Tauri v2)</td>
+                <td class="is-sotto">191.8 KB raw UI (Tauri v2)</td>
                 <td>Heavier desktop wrapper</td>
                 <td>Remote browser bot</td>
               </tr>
@@ -570,7 +570,7 @@
           <summary>Under the hood: architecture, file sizes &amp; build from source</summary>
           <div class="dev-body">
             <div class="dev-col">
-              <h4>Frontend size (191.7 KB raw, zero bundler)</h4>
+              <h4>Frontend size (191.8 KB raw, zero bundler)</h4>
               <div class="byte-box">
                 <div class="byte-row">
                   <span class="byte-name">app.js</span>
@@ -584,8 +584,8 @@
                 </div>
                 <div class="byte-row">
                   <span class="byte-name">styles.css</span>
-                  <div class="byte-track"><span class="byte-fill" style="width: 54.8%"></span></div>
-                  <span class="byte-val">35.4 KB</span>
+                  <div class="byte-track"><span class="byte-fill" style="width: 54.9%"></span></div>
+                  <span class="byte-val">35.5 KB</span>
                 </div>
                 <div class="byte-row">
                   <span class="byte-name">voice.js</span>
@@ -719,7 +719,8 @@ strip = true</code></pre>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <img src="assets/sotto-bot-ad.png" alt="Illustration comparing a heavy 1.4 GB meeting bot crushing an 8 GB laptop against a lightweight 191.7 KB Sotto window" width="640" height="290" loading="lazy" class="cn-art">
+    <img src="assets/sotto-bot-ad-light.png" alt="Illustration comparing a heavy 1.4 GB meeting bot crushing an 8 GB laptop against a lightweight Sotto window" width="640" height="290" loading="lazy" class="cn-art cn-art-light">
+    <img src="assets/sotto-bot-ad-dark.png" alt="Illustration comparing a heavy 1.4 GB meeting bot crushing an 8 GB laptop against a lightweight Sotto window" width="640" height="290" loading="lazy" class="cn-art cn-art-dark">
     <div class="cn-body">
       <h3 id="cnTitle">Still scrolling? Your laptop fan says hi.</h3>
       <p id="cnCopy">While you read this, an Electron overlay quietly borrowed 1.4 GB of RAM and invited a bot to your standup. Sotto skips both.</p>

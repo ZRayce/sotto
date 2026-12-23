@@ -5,6 +5,20 @@
   "installCommand": "echo Skipping npm install for static landing page build",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/demo/",
+      "destination": "/demo"
+    },
+    {
+      "source": "/demo/index.html",
+      "destination": "/demo"
+    },
+    {
+      "source": "/demo/:path+",
+      "destination": "/demo-app/:path+"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -33,7 +47,7 @@
       ]
     },
     {
-      "source": "/demo/assets/(.*)",
+      "source": "/demo-app/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

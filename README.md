@@ -4,7 +4,7 @@
 
 # Sotto
 
-A lightweight floating call companion built with **Rust**, **Tauri v2**, and a **191.7 KB raw HTML/CSS/JS UI**. Keep notes, snippets, voice transcripts, and grounded local or cloud AI beside Google Meet, Discord, Zoom, and Teams with no call bots and no bundled Chromium.
+A lightweight floating call companion built with **Rust**, **Tauri v2**, and a **191.8 KB raw HTML/CSS/JS UI**. Keep notes, snippets, voice transcripts, and grounded local or cloud AI beside Google Meet, Discord, Zoom, and Teams with no call bots and no bundled Chromium.
 
 **[Download Latest Release](https://github.com/ZRayce/sotto/releases)** · **[Security](docs/SECURITY.md)** · **[Terms](docs/TERMS.md)** · **[Privacy](docs/PRIVACY.md)** · **MIT License**
 
@@ -37,7 +37,7 @@ Pass `-Dev` to run live dev mode instead of compiling installers.
 | `Ctrl+Shift+L` | Privacy blur veil |
 
 ## Deploy landing page on Vercel
-Import `ZRayce/sotto` at [vercel.com/new](https://vercel.com/new) with Root Directory `./`. `vercel.json` automatically builds `website/` to `public/` and copies `src/` to `public/demo/`. See [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md) for details.
+Import `ZRayce/sotto` at [vercel.com/new](https://vercel.com/new) with Root Directory `./`. `vercel.json` automatically builds `website/` to `public/` and outputs `public/demo.html` + `public/demo-app/`. See [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md) for details.
 
 ## Limits & License
 OS display affinity only affects compatible software captures, not physical cameras or HDMI capture cards. Always confirm participant consent before transcribing calls. Local data stays in plaintext WebView `localStorage`.

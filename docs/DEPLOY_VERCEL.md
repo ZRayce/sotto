@@ -28,7 +28,7 @@ Wait for the 4 build jobs in the **Actions** tab to finish. Because `.github/wor
 ### Option A: Deploy directly from `ZRayce/sotto` (Recommended)
 1. Sign in at **https://vercel.com/new** with GitHub.
 2. Click **Import** next to **`ZRayce/sotto`**.
-3. Leave every setting as default (`vercel.json` at the repo root automatically runs `node scripts/build-vercel.mjs` to combine `website/` and `src/` into `public/` and `public/demo/`).
+3. Leave every setting as default (`vercel.json` at the repo root automatically runs `node scripts/build-vercel.mjs` to combine `website/` and `src/` into `public/` plus flat `public/demo.html` and `public/demo-app/`).
 4. Click **Deploy**. Your site goes live at `https://sotto-<id>.vercel.app` (or a custom domain you attach in Vercel Project Settings).
 
 ### Option B: Deploy the Standalone Website ZIP (`sotto-website-vercel-v3.2.0.zip`)

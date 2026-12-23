@@ -89,39 +89,39 @@ input, textarea, select, .job-body { user-select: text; }
 .hidden { display: none !important; }
 .flex-1 { flex: 1; }
 
-/* Browser Preview Backdrop */
+/* Browser Preview Backdrop (hidden inside native Tauri app) */
 .preview-backdrop { display: none; }
 body.is-preview .preview-backdrop {
   display: block; position: fixed; inset: 0; z-index: 0;
-  background: linear-gradient(135deg, #dce5f2 0%, #eef1f6 50%, #d2def0 100%);
+  background: linear-gradient(145deg, #c6ccd4 0%, #d9d6ce 52%, #bcc6d1 100%);
 }
-body.is-preview.backdrop-dark .preview-backdrop { background: linear-gradient(135deg, #0f141f 0%, #172033 50%, #0d111a 100%); }
-body.is-preview.backdrop-warm .preview-backdrop { background: linear-gradient(135deg, #efe8de 0%, #f6f2eb 50%, #d8e1eb 100%); }
+body.is-preview.backdrop-dark .preview-backdrop { background: linear-gradient(145deg, #10131a 0%, #171d27 52%, #0e1118 100%); }
+body.is-preview.backdrop-warm .preview-backdrop { background: linear-gradient(145deg, #cfc9be 0%, #dedad2 52%, #c4ccd4 100%); }
 
-.preview-orb { position: absolute; border-radius: 50%; filter: blur(54px); opacity: 0.62; pointer-events: none; }
-.preview-orb-1 { width: 340px; height: 340px; top: -60px; right: 12%; background: rgba(47, 109, 246, 0.4); }
-.preview-orb-2 { width: 280px; height: 280px; bottom: 8%; left: 10%; background: rgba(31, 157, 104, 0.24); }
-.preview-orb-3 { width: 220px; height: 220px; top: 38%; right: 32%; background: rgba(114, 137, 218, 0.25); }
+.preview-orb { position: absolute; border-radius: 50%; filter: blur(64px); opacity: 0.34; pointer-events: none; }
+.preview-orb-1 { width: 380px; height: 380px; top: -80px; right: 10%; background: rgba(39, 79, 158, 0.28); }
+.preview-orb-2 { width: 320px; height: 320px; bottom: 6%; left: 8%; background: rgba(26, 101, 67, 0.20); }
+.preview-orb-3 { width: 240px; height: 240px; top: 40%; right: 34%; background: rgba(112, 102, 88, 0.16); }
 .preview-mock-card {
-  position: absolute; left: 6vw; top: 14vh; width: min(560px, 58vw); padding: 28px; border-radius: 20px;
-  background: rgba(255, 255, 255, 0.46); border: 1px solid rgba(255, 255, 255, 0.55);
+  position: absolute; left: 6vw; top: 14vh; width: min(560px, 58vw); padding: 28px; border-radius: 18px;
+  background: rgba(235, 232, 226, 0.56); border: 1px solid rgba(30, 32, 36, 0.10);
   box-shadow: 0 18px 40px rgba(17, 19, 24, 0.08); pointer-events: none;
 }
-body.is-preview.backdrop-dark .preview-mock-card { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.08); }
-.mock-line { height: 12px; border-radius: 6px; background: rgba(17, 19, 24, 0.12); margin-bottom: 12px; }
-body.is-preview.backdrop-dark .mock-line { background: rgba(255, 255, 255, 0.14); }
+body.is-preview.backdrop-dark .preview-mock-card { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); }
+.mock-line { height: 12px; border-radius: 6px; background: rgba(30, 32, 36, 0.14); margin-bottom: 12px; }
+body.is-preview.backdrop-dark .mock-line { background: rgba(255, 255, 255, 0.12); }
 .mock-line.w-40 { width: 40%; height: 16px; } .mock-line.w-75 { width: 75%; } .mock-line.w-60 { width: 60%; margin-bottom: 24px; }
 .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.mock-tile { height: 110px; border-radius: 12px; background: rgba(17, 19, 24, 0.06); }
-body.is-preview.backdrop-dark .mock-tile { background: rgba(255, 255, 255, 0.06); }
+.mock-tile { height: 110px; border-radius: 12px; background: rgba(30, 32, 36, 0.08); }
+body.is-preview.backdrop-dark .mock-tile { background: rgba(255, 255, 255, 0.05); }
 .preview-hud-bar {
   position: fixed; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 8px;
-  padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(17, 19, 24, 0.1); color: #111318; font-size: 12px; font-weight: 500;
-  backdrop-filter: blur(12px); z-index: 5;
+  padding: 7px 12px; border-radius: 999px; background: rgba(242, 240, 235, 0.88);
+  border: 1px solid rgba(30, 32, 36, 0.14); color: #1e2024; font-size: 12px; font-weight: 500;
+  backdrop-filter: blur(12px); z-index: 2000;
 }
-body.is-preview.backdrop-dark .preview-hud-bar { background: rgba(24, 28, 38, 0.78); border-color: rgba(255, 255, 255, 0.14); color: #f2f4f8; }
-.preview-chip { background: var(--accent-soft); color: var(--accent); border: none; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
+body.is-preview.backdrop-dark .preview-hud-bar { background: rgba(20, 23, 30, 0.86); border-color: rgba(255, 255, 255, 0.14); color: #eceef2; }
+.preview-chip { background: var(--accent-soft); color: var(--accent); border: none; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 
 /* Dock Guides */
 .dock-guide {
