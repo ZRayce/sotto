@@ -16,9 +16,70 @@
   <meta name="twitter:description" content="Free, open-source floating notes and grounded AI that stays light on any laptop.">
   <meta name="twitter:image" content="/assets/og-preview.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script>try{var t=localStorage.getItem("sotto.site.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(_){}</script>
   <link rel="stylesheet" href="styles.css">
+  <noscript><style>#sottoLoader{display:none!important;}</style></noscript>
 </head>
 <body>
+  <!-- Bespoke Sotto Overlapping-Glass Loading Screen -->
+  <div class="sotto-loader" id="sottoLoader" role="status" aria-live="polite" aria-label="Loading Sotto">
+    <div class="loader-ambient" aria-hidden="true"></div>
+    <div class="loader-inner">
+      <div class="loader-mark-stage" aria-hidden="true">
+        <div class="loader-aura"></div>
+        <svg class="loader-svg" viewBox="0 0 128 128" width="96" height="96">
+          <defs>
+            <clipPath id="ldPaneClip"><rect x="26" y="44" width="54" height="54" rx="13"/></clipPath>
+            <linearGradient id="ldLens" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4A89FF"/>
+              <stop offset="100%" stop-color="#225BE8"/>
+            </linearGradient>
+            <linearGradient id="ldSheen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+              <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+            </linearGradient>
+          </defs>
+          <!-- Outer soft tile -->
+          <rect class="ld-tile" x="6" y="6" width="116" height="116" rx="28"/>
+          <!-- Back pane: shared screen -->
+          <g class="ld-pane-back">
+            <rect x="48" y="26" width="54" height="54" rx="13" class="ld-back-fill"/>
+            <rect x="48" y="26" width="54" height="54" rx="13" fill="url(#ldSheen)"/>
+            <rect x="48" y="26" width="54" height="54" rx="13" class="ld-stroke"/>
+          </g>
+          <!-- Front pane: private aside -->
+          <g class="ld-pane-front">
+            <rect x="26" y="44" width="54" height="54" rx="13" class="ld-front-fill"/>
+            <rect x="26" y="44" width="54" height="54" rx="13" fill="url(#ldSheen)"/>
+            <g clip-path="url(#ldPaneClip)" class="ld-lens-wrap">
+              <rect x="48" y="26" width="54" height="54" rx="13" fill="url(#ldLens)" fill-opacity="0.96"/>
+              <rect x="48" y="26" width="54" height="54" rx="13" fill="url(#ldSheen)" fill-opacity="0.5"/>
+            </g>
+            <rect x="27.5" y="45.5" width="51" height="51" rx="11.5" class="ld-rim"/>
+            <rect x="26" y="44" width="54" height="54" rx="13" class="ld-stroke"/>
+          </g>
+        </svg>
+      </div>
+      <div class="loader-wordmark">
+        <span class="loader-brand">Sotto</span>
+        <span class="loader-ver">v3.3</span>
+      </div>
+      <p class="loader-status" id="loaderStatus">Entering quiet mode</p>
+      <div class="loader-track" aria-hidden="true">
+        <span class="loader-bar" id="loaderBar"></span>
+      </div>
+      <span class="loader-skip">Click or press any key to skip</span>
+    </div>
+  </div>
+
+  <!-- Subtle architectural backdrop aura & masked grid -->
+  <div class="page-bg" aria-hidden="true">
+    <div class="bg-orb bg-orb-a"></div>
+    <div class="bg-orb bg-orb-b"></div>
+    <div class="bg-grid"></div>
+  </div>
+
   <a href="#main" class="skip-link">Skip to content</a>
 
   <header class="header" id="siteHeader">
@@ -27,13 +88,14 @@
         <img src="assets/sotto-mark.svg" alt="" class="mark mark-light" width="26" height="26">
         <img src="assets/sotto-mark-dark.svg" alt="" class="mark mark-dark" width="26" height="26">
         <span class="brand-name">Sotto</span>
+        <span class="brand-ver hide-xs">v3.3</span>
       </a>
 
       <nav class="nav" aria-label="Primary navigation">
-        <a href="#features">Features</a>
-        <a href="#compare">Why Sotto</a>
-        <a href="#download">Download</a>
-        <a href="#faq">FAQ</a>
+        <a href="#features" data-nav="features">Features</a>
+        <a href="#compare" data-nav="compare">Why Sotto</a>
+        <a href="#download" data-nav="download">Download</a>
+        <a href="#faq" data-nav="faq">FAQ</a>
         <a href="https://github.com/ZRayce/sotto" id="navGitHub" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
 
@@ -43,7 +105,7 @@
           <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
         <a href="/demo" class="btn btn-quiet btn-sm hide-xs" id="navDemoLink">Open Demo</a>
-        <a href="#download" class="btn btn-primary btn-sm">Download</a>
+        <a href="#download" class="btn btn-primary btn-sm btn-sheen">Download</a>
       </div>
     </div>
   </header>
@@ -52,164 +114,192 @@
     <!-- Hero -->
     <section class="hero" id="top">
       <div class="wrap hero-copy">
-        <h1 class="hero-title">Your quiet aside<br>for live calls.</h1>
-        <p class="hero-sub">
-          A tiny frosted-glass overlay for Google Meet, Zoom, Discord, and Teams. Take timestamped notes, filter noisy voice transcripts, and ask grounded questions with local Ollama or your own Groq key.
+        <a href="#download" class="hero-eyebrow hero-stagger" id="heroEyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="heroEyebrowText">v3.3.0 · Open source MIT · Zero meeting bots</span>
+          <svg class="eyebrow-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+
+        <h1 class="hero-title hero-stagger">Your quiet aside<br><span class="hero-title-accent">for live calls.</span></h1>
+        <p class="hero-sub hero-stagger">
+          A tiny frosted-glass overlay for Google Meet, Zoom, Discord, and Teams. Capture timestamped notes, filter noisy voice transcripts, and ask grounded questions with local Ollama or your own Groq key.
         </p>
 
-        <div class="hero-ctas">
-          <a href="#download" class="btn btn-primary btn-lg" id="primaryDownloadBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+        <div class="hero-ctas hero-stagger">
+          <a href="#download" class="btn btn-primary btn-lg btn-sheen" id="primaryDownloadBtn">
+            <span class="btn-os-icon" id="primaryOsIcon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+            </span>
             <span id="primaryDownloadLabel">Download Sotto</span>
           </a>
-          <a href="/demo" class="btn btn-secondary btn-lg" id="liveDemoLink">Open Browser Demo</a>
+          <a href="/demo" class="btn btn-secondary btn-lg" id="liveDemoLink">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Open Browser Demo</span>
+          </a>
         </div>
 
-        <p class="hero-meta" id="releaseMetaNote">
-          Free and open source (MIT) · Windows, macOS, and Linux · 191.8 KB raw UI
-        </p>
+        <div class="hero-trust hero-stagger" aria-label="Key highlights">
+          <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>No account</span>
+          <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Zero cloud lock-in</span>
+          <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>191.8 KB raw UI</span>
+          <span id="releaseMetaNote">Free forever (MIT)</span>
+        </div>
       </div>
 
       <!-- Studio Interactive Split-Curtain Monitor Showcase -->
-      <div class="wrap stage-wrap">
-        <div class="stage-frame wp-day" id="stageFrame" style="--split: 100%;">
-          <div class="stage-surface">
-            <!-- Base layer: video call + LIVE interactive Sotto frosted-glass overlay -->
-            <div class="call-win call-base" aria-label="Simulated video call desktop with interactive Sotto window">
-
-            <div class="cw-bar">
-              <span class="cw-dots"><i></i><i></i><i></i></span>
-              <span class="cw-url">Product Review · Meet</span>
-              <span class="cw-rec"><span class="cw-live-dot"></span>Presenting screen</span>
-            </div>
-            <div class="cw-grid">
-              <div class="cw-deck">
-                <span class="cw-eyebrow">Q4 Planning</span>
-                <div class="cw-deck-title">Desktop release checklist</div>
-                <div class="cw-bars">
-                  <div class="cw-row"><span>Windows installer (NSIS / MSI)</span><span class="cw-tag">Ready</span></div>
-                  <div class="cw-row"><span>macOS universal builds</span><span class="cw-tag">CI</span></div>
-                  <div class="cw-row"><span>Whisper silence thresholds</span><span class="cw-tag">Verified</span></div>
+      <div class="wrap stage-wrap hero-stagger">
+        <div class="stage-bezel">
+          <div class="stage-frame wp-day" id="stageFrame" style="--split: 100%;">
+            <div class="stage-surface">
+              <!-- Base layer: video call + LIVE interactive Sotto frosted-glass overlay -->
+              <div class="call-win call-base" aria-label="Simulated video call desktop with interactive Sotto window">
+                <div class="cw-bar">
+                  <span class="cw-dots"><i></i><i></i><i></i></span>
+                  <span class="cw-url">Product Review · Meet</span>
+                  <span class="cw-rec"><span class="cw-live-dot"></span>Presenting screen</span>
                 </div>
-                <div class="cw-deck-foot">Shared display · Full monitor</div>
-              </div>
-              <div class="cw-people">
-                <div class="cw-tile cw-t1"><span class="cw-init">MK</span><span class="cw-name">Maya</span></div>
-                <div class="cw-tile cw-t2"><span class="cw-init">AL</span><span class="cw-name">Alex</span></div>
-                <div class="cw-tile cw-t3"><span class="cw-init">YO</span><span class="cw-name">You</span></div>
-              </div>
-            </div>
-
-            </div>
-
-            <!-- Interactive Sotto Glass Window (type notes, add timestamps, switch tabs, run grounded summary!) -->
-            <div class="hud-window mode-panel" id="hudWindow">
-              <div class="hud-pill" id="hudPill">
-                <span class="hud-shield-dot" aria-hidden="true"></span>
-                <span class="hud-pill-name">Sotto</span>
-                <span class="hud-pill-time" id="hudTimer">14:08</span>
-                <button type="button" class="hud-pill-open" id="hudOpenBtn">Open</button>
-              </div>
-
-              <div class="hud-panel" id="hudPanel">
-                <div class="hp-top">
-                  <div class="hp-brand">
-                    <img src="assets/sotto-mark.svg" alt="" width="18" height="18" class="hp-mark-l">
-                    <img src="assets/sotto-mark-dark.svg" alt="" width="18" height="18" class="hp-mark-d">
-                    <span class="hp-name">Sotto</span>
-                    <span class="hp-status"><span class="hud-shield-dot"></span>Hidden on share</span>
+                <div class="cw-grid">
+                  <div class="cw-deck">
+                    <span class="cw-eyebrow">Q4 Planning</span>
+                    <div class="cw-deck-title">Desktop release checklist</div>
+                    <div class="cw-bars">
+                      <div class="cw-row"><span>Windows installer (NSIS / MSI)</span><span class="cw-tag">Ready</span></div>
+                      <div class="cw-row"><span>macOS universal builds</span><span class="cw-tag">CI</span></div>
+                      <div class="cw-row"><span>Whisper silence thresholds</span><span class="cw-tag">Verified</span></div>
+                    </div>
+                    <div class="cw-deck-foot">Shared display · Full monitor</div>
                   </div>
-                  <button type="button" class="hp-min" id="hudMinBtn" title="Collapse to pill" aria-label="Collapse panel">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
-                  </button>
+                  <div class="cw-people">
+                    <div class="cw-tile cw-t1"><span class="cw-init">MK</span><span class="cw-name">Maya</span></div>
+                    <div class="cw-tile cw-t2"><span class="cw-init">AL</span><span class="cw-name">Alex</span></div>
+                    <div class="cw-tile cw-t3"><span class="cw-init">YO</span><span class="cw-name">You</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive Sotto Glass Window -->
+              <div class="hud-window mode-panel" id="hudWindow">
+                <div class="hud-pill" id="hudPill">
+                  <span class="hud-shield-dot" aria-hidden="true"></span>
+                  <span class="hud-pill-name">Sotto</span>
+                  <span class="hud-pill-time" id="hudTimer">14:08</span>
+                  <button type="button" class="hud-pill-open" id="hudOpenBtn">Open</button>
                 </div>
 
-                <div class="hp-tabs" role="tablist" aria-label="Preview Sotto tabs">
-                  <button type="button" class="hp-tab active" data-hp="notes" role="tab" aria-selected="true">Notes</button>
-                  <button type="button" class="hp-tab" data-hp="call" role="tab" aria-selected="false">Call</button>
-                  <button type="button" class="hp-tab" data-hp="ai" role="tab" aria-selected="false">AI</button>
-                  <button type="button" class="hp-tab" data-hp="more" role="tab" aria-selected="false">More</button>
-                </div>
+                <div class="hud-panel" id="hudPanel">
+                  <div class="hp-top">
+                    <div class="hp-brand">
+                      <img src="assets/sotto-mark.svg" alt="" width="18" height="18" class="hp-mark-l">
+                      <img src="assets/sotto-mark-dark.svg" alt="" width="18" height="18" class="hp-mark-d">
+                      <span class="hp-name">Sotto</span>
+                      <span class="hp-status"><span class="hud-shield-dot"></span>Hidden on share</span>
+                    </div>
+                    <button type="button" class="hp-min" id="hudMinBtn" title="Collapse to pill" aria-label="Collapse panel">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+                    </button>
+                  </div>
 
-                <div class="hp-pane active" id="hpNotes">
-                  <label class="sr-only" for="liveNoteInput">Try typing a note inside Sotto</label>
-                  <textarea id="liveNoteInput" class="hp-textarea" rows="5" spellcheck="false">[14:02] Confirm Windows NSIS build before tagging.
+                  <div class="hp-tabs" role="tablist" aria-label="Preview Sotto tabs">
+                    <button type="button" class="hp-tab active" data-hp="notes" role="tab" aria-selected="true">Notes</button>
+                    <button type="button" class="hp-tab" data-hp="call" role="tab" aria-selected="false">Call</button>
+                    <button type="button" class="hp-tab" data-hp="ai" role="tab" aria-selected="false">AI</button>
+                    <button type="button" class="hp-tab" data-hp="more" role="tab" aria-selected="false">More</button>
+                  </div>
+
+                  <div class="hp-pane active" id="hpNotes">
+                    <label class="sr-only" for="liveNoteInput">Try typing a note inside Sotto</label>
+                    <textarea id="liveNoteInput" class="hp-textarea" rows="5" spellcheck="false">[14:02] Confirm Windows NSIS build before tagging.
 [14:05] Test Groq Whisper silence trim on headset mic.
 [14:08] Share updated download link with testers.</textarea>
-                  <div class="hp-note-actions">
-                    <button type="button" class="hp-chip" id="insertTimeBtn">+ Time</button>
-                    <button type="button" class="hp-chip" id="quickSumBtn">Summarize</button>
-                    <span class="hp-wordcount" id="hpWordCount">22 words</span>
+                    <div class="hp-note-actions">
+                      <button type="button" class="hp-chip" id="insertTimeBtn">+ Time</button>
+                      <button type="button" class="hp-chip" id="quickSumBtn">Summarize</button>
+                      <span class="hp-wordcount" id="hpWordCount">22 words</span>
+                    </div>
+                  </div>
+
+                  <div class="hp-pane" id="hpCall">
+                    <div class="hp-row" data-hp-app="meet">
+                      <span class="hp-app-cell"><svg class="hp-mini-logo" viewBox="0 0 512 512" aria-hidden="true"><path d="m289.6 256 117 99.9V159.1z" fill="#00832d"/><path d="m0 346.7v84.8c0 19.4 15.7 35.1 35.1 35.1h84.8V346.7z" fill="#0066da"/><path d="m0 165.3 61.7 17.6 58.2-17.6V45.4z" fill="#e94235"/><path d="m119.9 165.3H0v181.4h119.9z" fill="#2684fc"/><path d="m289.6 346.7H119.9v119.9h251.6c19.4 0 35.1-15.7 35.1-35.1v-75.6l-117-99.9zM483.3 96.2 406.6 159v196.9l77 63.1c11.5 9 28.4.8 28.4-13.9V109.7c0-14.8-17.2-22.9-28.7-13.5" fill="#00ac47"/><path d="m371.5 45.4H119.9v119.9h169.7V256l117-96.9V80.5c0-19.4-15.7-35.1-35.1-35.1" fill="#ffba00"/></svg>Google Meet</span>
+                      <code>abc-defg-hij</code>
+                    </div>
+                    <div class="hp-row" data-hp-app="zoom">
+                      <span class="hp-app-cell"><svg class="hp-mini-logo" viewBox="0 0 512 512" aria-hidden="true"><path d="m256 512c141.4 0 256-114.6 256-256S397.4 0 256 0 0 114.6 0 256s114.6 256 256 256" fill="#2196f3"/><path d="m150.2 329.2h169.3V205c0-18.7-15.2-33.9-33.9-33.9H116.4v124.2c0 18.7 15.1 33.9 33.8 33.9M342.1 284l67.7 45.1v-158l-67.7 45.2z" fill="#fff" fill-rule="evenodd"/></svg>Zoom</span>
+                      <code>zoommtg://</code>
+                    </div>
+                    <div class="hp-row" data-hp-app="discord">
+                      <span class="hp-app-cell"><svg class="hp-mini-logo" viewBox="0 0 512 512" aria-hidden="true"><path d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1-39.4-5.9-78.4-5.9-117.1 0-3.7-8.8-9.1-19.9-13.7-28.1-37.1 6.4-72.6 17.7-105.7 33.3-66.8 101-85 199.5-75.9 296.6 44.3 33.1 87.3 53.2 129.6 66.4 10.4-14.4 19.7-29.6 27.7-45.7-15.3-5.8-29.9-13-43.7-21.3 3.7-2.7 7.2-5.6 10.7-8.5 84.2 39.4 175.8 39.4 259 0 3.5 2.9 7.1 5.8 10.7 8.5-13.9 8.3-28.5 15.5-43.8 21.3 8 16 17.3 31.3 27.7 45.7 42.3-13.2 85.3-33.3 129.6-66.4 10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4 46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4 46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4" fill="#5865f2"/></svg>Discord</span>
+                      <code>discord://app</code>
+                    </div>
+                    <div class="hp-row" data-hp-app="teams">
+                      <span class="hp-app-cell"><svg class="hp-mini-logo" viewBox="0 0 512 512" aria-hidden="true"><circle cx="446.5" cy="119.1" r="53.6" fill="#5059c9"/><path d="M357.1 196.5h132.3c12.5 0 22.6 10.1 22.6 22.6v120.5c0 45.9-37.2 83.1-83.1 83.1h-.4c-45.9 0-83.2-37.2-83.2-83.1V208.3c0-6.5 5.3-11.8 11.8-11.8" fill="#5059c9"/><circle cx="279.8" cy="95.3" r="77.4" fill="#7b83eb"/><path d="M383 196.5H164.7c-12.3.3-22.1 10.6-21.8 22.9v137.4c-1.7 74.1 56.9 135.6 131 137.4 74.1-1.8 132.7-63.3 131-137.4V219.4c.2-12.4-9.5-22.6-21.9-22.9" fill="#7b83eb"/><path d="M21.8 125h218.3c12.1 0 21.8 9.8 21.8 21.8v218.3c0 12.1-9.8 21.8-21.8 21.8H21.8C9.8 387 0 377.2 0 365.2V146.8c0-12 9.8-21.8 21.8-21.8" fill="#4b53bc"/><path d="M188.4 208.1h-43.6v118.8H117V208.1H73.5V185h114.9z" fill="#fff"/></svg>Teams</span>
+                      <code>msteams://</code>
+                    </div>
+                    <div class="hp-row" data-hp-app="slack">
+                      <span class="hp-app-cell"><svg class="hp-mini-logo" viewBox="0 0 512 512" aria-hidden="true"><path d="M107.9 323.6c0 29.7-24 53.8-53.8 53.8S.3 353.4.3 323.6c0-29.7 24-53.8 53.8-53.8h53.8zm26.9 0c0-29.7 24-53.8 53.8-53.8s53.8 24 53.8 53.8V458c0 29.7-24 53.8-53.8 53.8s-53.8-24-53.8-53.8z" fill="#e01e5a"/><path d="M188.6 107.7c-29.7 0-53.8-24-53.8-53.8S158.8.1 188.6.1s53.8 24 53.8 53.8v53.8zm0 27.3c29.7 0 53.8 24 53.8 53.8s-24 53.8-53.8 53.8H53.8C24 242.6 0 218.5 0 188.8S24 135 53.8 135z" fill="#36c5f0"/><path d="M404.1 188.8c0-29.7 24-53.8 53.8-53.8s53.8 24 53.8 53.8-24 53.8-53.8 53.8h-53.8zm-26.9 0c0 29.7-24 53.8-53.8 53.8-29.7 0-53.8-24-53.8-53.8V54c0-29.7 24-53.8 53.8-53.8s53.8 24 53.8 53.8z" fill="#2eb67d"/><path d="M323.4 404.3c29.7 0 53.8 24 53.8 53.8 0 29.7-24 53.8-53.8 53.8-29.7 0-53.8-24-53.8-53.8v-53.8zm0-26.9c-29.7 0-53.8-24-53.8-53.8s24-53.8 53.8-53.8h134.8c29.7 0 53.8 24 53.8 53.8 0 29.7-24 53.8-53.8 53.8z" fill="#ecb22e"/></svg>Slack</span>
+                      <code>slack://</code>
+                    </div>
+                    <p class="hp-hint">Strict scheme allowlist in Rust. Opens natively with zero call bots.</p>
+                  </div>
+
+                  <div class="hp-pane" id="hpAi">
+                    <div class="hp-ai-meta">
+                      <span>Grounded summary · T=0.0</span>
+                      <span class="hp-badge" id="hpAiBadge">From your note</span>
+                    </div>
+                    <div class="hp-ai-out" id="hpAiOut"></div>
+                    <div class="hp-note-actions">
+                      <button type="button" class="hp-chip" id="runGroundBtn">Re-run</button>
+                      <button type="button" class="hp-chip" id="askBudgetBtn">Ask: Budget?</button>
+                    </div>
+                  </div>
+
+                  <div class="hp-pane" id="hpMore">
+                    <div class="hp-row"><span>Capture shield</span><span class="hp-ok">WDA_EXCLUDEFROMCAPTURE</span></div>
+                    <div class="hp-row"><span>Alt+Tab hide</span><span>WS_EX_TOOLWINDOW</span></div>
+                    <div class="hp-row"><span>Privacy veil</span><code>Ctrl+Shift+L</code></div>
+                    <div class="hp-row"><span>Voice engine</span><span>Whisper + Speech</span></div>
                   </div>
                 </div>
+              </div>
 
-                <div class="hp-pane" id="hpCall">
-                  <div class="hp-row"><span>Google Meet</span><code>abc-defg-hij</code></div>
-                  <div class="hp-row"><span>Discord</span><code>discord://app</code></div>
-                  <div class="hp-row"><span>Zoom</span><code>zoommtg://</code></div>
-                  <div class="hp-row"><span>Teams</span><code>msteams://</code></div>
-                  <p class="hp-hint">Strict scheme allowlist in Rust. Opens natively with no call bot joining your room.</p>
-                </div>
-
-                <div class="hp-pane" id="hpAi">
-                  <div class="hp-ai-meta">
-                    <span>Grounded summary · T=0.0</span>
-                    <span class="hp-badge" id="hpAiBadge">From your note</span>
+              <!-- Shared screen clipped overlay (exact same meeting WITHOUT Sotto!) -->
+              <div class="shared-layer" id="sharedLayer" aria-hidden="true">
+                <div class="call-win call-shared">
+                  <div class="cw-bar">
+                    <span class="cw-dots"><i></i><i></i><i></i></span>
+                    <span class="cw-url">Product Review · Meet</span>
+                    <span class="cw-rec"><span class="cw-live-dot"></span>Presenting screen</span>
                   </div>
-                  <div class="hp-ai-out" id="hpAiOut"></div>
-                  <div class="hp-note-actions">
-                    <button type="button" class="hp-chip" id="runGroundBtn">Re-run</button>
-                    <button type="button" class="hp-chip" id="askBudgetBtn">Ask: Budget?</button>
+                  <div class="cw-grid">
+                    <div class="cw-deck">
+                      <span class="cw-eyebrow">Q4 Planning</span>
+                      <div class="cw-deck-title">Desktop release checklist</div>
+                      <div class="cw-bars">
+                        <div class="cw-row"><span>Windows installer (NSIS / MSI)</span><span class="cw-tag">Ready</span></div>
+                        <div class="cw-row"><span>macOS universal builds</span><span class="cw-tag">CI</span></div>
+                        <div class="cw-row"><span>Whisper silence thresholds</span><span class="cw-tag">Verified</span></div>
+                      </div>
+                      <div class="cw-deck-foot">Shared display · Full monitor</div>
+                    </div>
+                    <div class="cw-people">
+                      <div class="cw-tile cw-t1"><span class="cw-init">MK</span><span class="cw-name">Maya</span></div>
+                      <div class="cw-tile cw-t2"><span class="cw-init">AL</span><span class="cw-name">Alex</span></div>
+                      <div class="cw-tile cw-t3"><span class="cw-init">YO</span><span class="cw-name">You</span></div>
+                    </div>
                   </div>
                 </div>
-
-                <div class="hp-pane" id="hpMore">
-                  <div class="hp-row"><span>Capture shield</span><span class="hp-ok">WDA_EXCLUDEFROMCAPTURE</span></div>
-                  <div class="hp-row"><span>Alt+Tab hide</span><span>WS_EX_TOOLWINDOW</span></div>
-                  <div class="hp-row"><span>Privacy veil</span><code>Ctrl+Shift+L</code></div>
-                  <div class="hp-row"><span>Voice engine</span><span>Whisper + Speech</span></div>
-                </div>
+                <span class="shared-tag">Shared capture view · Sotto hidden</span>
               </div>
-            </div>
 
-            <!-- Shared screen clipped overlay (exact same meeting WITHOUT Sotto!) -->
-            <div class="shared-layer" id="sharedLayer" aria-hidden="true">
-              <div class="call-win call-shared">
-
-            <div class="cw-bar">
-              <span class="cw-dots"><i></i><i></i><i></i></span>
-              <span class="cw-url">Product Review · Meet</span>
-              <span class="cw-rec"><span class="cw-live-dot"></span>Presenting screen</span>
+              <!-- Draggable vertical split handle -->
+              <button type="button" class="split-handle" id="splitHandle" aria-label="Drag to compare your screen and shared screen capture">
+                <span class="split-line"></span>
+                <span class="split-knob">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 3 12 9 6"/><polyline points="15 6 21 12 15 18"/></svg>
+                </span>
+              </button>
             </div>
-            <div class="cw-grid">
-              <div class="cw-deck">
-                <span class="cw-eyebrow">Q4 Planning</span>
-                <div class="cw-deck-title">Desktop release checklist</div>
-                <div class="cw-bars">
-                  <div class="cw-row"><span>Windows installer (NSIS / MSI)</span><span class="cw-tag">Ready</span></div>
-                  <div class="cw-row"><span>macOS universal builds</span><span class="cw-tag">CI</span></div>
-                  <div class="cw-row"><span>Whisper silence thresholds</span><span class="cw-tag">Verified</span></div>
-                </div>
-                <div class="cw-deck-foot">Shared display · Full monitor</div>
-              </div>
-              <div class="cw-people">
-                <div class="cw-tile cw-t1"><span class="cw-init">MK</span><span class="cw-name">Maya</span></div>
-                <div class="cw-tile cw-t2"><span class="cw-init">AL</span><span class="cw-name">Alex</span></div>
-                <div class="cw-tile cw-t3"><span class="cw-init">YO</span><span class="cw-name">You</span></div>
-              </div>
-            </div>
-
-              </div>
-              <span class="shared-tag">Shared capture view</span>
-            </div>
-
-            <!-- Draggable vertical split handle -->
-            <button type="button" class="split-handle" id="splitHandle" aria-label="Drag to compare your screen and shared screen capture">
-              <span class="split-line"></span>
-              <span class="split-knob">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 3 12 9 6"/><polyline points="15 6 21 12 15 18"/></svg>
-              </span>
-            </button>
           </div>
         </div>
 
@@ -217,7 +307,10 @@
         <div class="stage-controls">
           <div class="seg-group" role="group" aria-label="Compare local view and shared screen view">
             <button type="button" class="seg-btn active" data-view="local">Your screen</button>
-            <button type="button" class="seg-btn" data-view="split">Split compare</button>
+            <button type="button" class="seg-btn seg-btn-hint" data-view="split">
+              <span class="split-hint-dot" aria-hidden="true"></span>
+              Split compare
+            </button>
             <button type="button" class="seg-btn" data-view="shared">Shared screen</button>
           </div>
 
@@ -231,45 +324,133 @@
       </div>
     </section>
 
-    <!-- Compatible Apps -->
-    <section class="apps-strip">
-      <div class="wrap apps-inner">
-        <span class="apps-label">Works quietly beside</span>
-        <div class="apps-list">
-          <span>Google Meet</span>
-          <span>Zoom</span>
-          <span>Discord</span>
-          <span>Microsoft Teams</span>
-          <span>Slack Huddles</span>
+    <!-- Compatible Apps Dock with Real Theme-Integrated Brand Logos -->
+    <section class="apps-strip" aria-label="Compatible meeting applications">
+      <div class="wrap">
+        <div class="apps-header">
+          <span class="apps-label">
+            <span class="hud-shield-dot" aria-hidden="true"></span>
+            Works quietly beside
+          </span>
+          <span class="apps-sub">Click any app to preview its native launcher, with no call bots joining.</span>
+        </div>
+
+        <div class="apps-dock reveal" role="list">
+          <button type="button" class="app-tile" data-app-key="meet" data-app-name="Google Meet" data-app-scheme="meet.google.com" style="--brand-rgb: 0, 172, 71;" role="listitem">
+            <span class="app-logo-well" aria-hidden="true">
+              <svg class="app-logo" viewBox="0 0 512 512"><path d="m289.6 256 117 99.9V159.1z" fill="#00832d"/><path d="m0 346.7v84.8c0 19.4 15.7 35.1 35.1 35.1h84.8V346.7z" fill="#0066da"/><path d="m0 165.3 61.7 17.6 58.2-17.6V45.4z" fill="#e94235"/><path d="m119.9 165.3H0v181.4h119.9z" fill="#2684fc"/><path d="m289.6 346.7H119.9v119.9h251.6c19.4 0 35.1-15.7 35.1-35.1v-75.6l-117-99.9zM483.3 96.2 406.6 159v196.9l77 63.1c11.5 9 28.4.8 28.4-13.9V109.7c0-14.8-17.2-22.9-28.7-13.5" fill="#00ac47"/><path d="m371.5 45.4H119.9v119.9h169.7V256l117-96.9V80.5c0-19.4-15.7-35.1-35.1-35.1" fill="#ffba00"/></svg>
+            </span>
+            <span class="app-meta">
+              <span class="app-name">Google Meet</span>
+              <span class="app-scheme">meet.google.com</span>
+            </span>
+          </button>
+
+          <button type="button" class="app-tile" data-app-key="zoom" data-app-name="Zoom" data-app-scheme="zoommtg://" style="--brand-rgb: 33, 150, 243;" role="listitem">
+            <span class="app-logo-well" aria-hidden="true">
+              <svg class="app-logo" viewBox="0 0 512 512"><path d="m256 512c141.4 0 256-114.6 256-256S397.4 0 256 0 0 114.6 0 256s114.6 256 256 256" fill="#2196f3"/><path d="m150.2 329.2h169.3V205c0-18.7-15.2-33.9-33.9-33.9H116.4v124.2c0 18.7 15.1 33.9 33.8 33.9M342.1 284l67.7 45.1v-158l-67.7 45.2z" fill="#fff" fill-rule="evenodd"/></svg>
+            </span>
+            <span class="app-meta">
+              <span class="app-name">Zoom</span>
+              <span class="app-scheme">zoommtg://</span>
+            </span>
+          </button>
+
+          <button type="button" class="app-tile" data-app-key="discord" data-app-name="Discord" data-app-scheme="discord://app" style="--brand-rgb: 88, 101, 242;" role="listitem">
+            <span class="app-logo-well" aria-hidden="true">
+              <svg class="app-logo" viewBox="0 0 512 512"><path d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1-39.4-5.9-78.4-5.9-117.1 0-3.7-8.8-9.1-19.9-13.7-28.1-37.1 6.4-72.6 17.7-105.7 33.3-66.8 101-85 199.5-75.9 296.6 44.3 33.1 87.3 53.2 129.6 66.4 10.4-14.4 19.7-29.6 27.7-45.7-15.3-5.8-29.9-13-43.7-21.3 3.7-2.7 7.2-5.6 10.7-8.5 84.2 39.4 175.8 39.4 259 0 3.5 2.9 7.1 5.8 10.7 8.5-13.9 8.3-28.5 15.5-43.8 21.3 8 16 17.3 31.3 27.7 45.7 42.3-13.2 85.3-33.3 129.6-66.4 10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4 46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4 46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4" fill="#5865f2"/></svg>
+            </span>
+            <span class="app-meta">
+              <span class="app-name">Discord</span>
+              <span class="app-scheme">discord://app</span>
+            </span>
+          </button>
+
+          <button type="button" class="app-tile" data-app-key="teams" data-app-name="Microsoft Teams" data-app-scheme="msteams://" style="--brand-rgb: 98, 100, 167;" role="listitem">
+            <span class="app-logo-well" aria-hidden="true">
+              <svg class="app-logo" viewBox="0 0 512 512"><defs><linearGradient id="msTeamsGrad" x1="45.489" x2="216.395" y1="1689.369" y2="1393.367" gradientTransform="matrix(1 0 0 -1 0 1797.333)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5a62c3"/><stop offset=".5" stop-color="#4d55bd"/><stop offset="1" stop-color="#3940ab"/></linearGradient></defs><circle cx="446.5" cy="119.1" r="53.6" fill="#5059c9"/><path d="M357.1 196.5h132.3c12.5 0 22.6 10.1 22.6 22.6v120.5c0 45.9-37.2 83.1-83.1 83.1h-.4c-45.9 0-83.2-37.2-83.2-83.1V208.3c0-6.5 5.3-11.8 11.8-11.8" fill="#5059c9"/><circle cx="279.8" cy="95.3" r="77.4" fill="#7b83eb"/><path d="M383 196.5H164.7c-12.3.3-22.1 10.6-21.8 22.9v137.4c-1.7 74.1 56.9 135.6 131 137.4 74.1-1.8 132.7-63.3 131-137.4V219.4c.2-12.4-9.5-22.6-21.9-22.9" fill="#7b83eb"/><path d="M285.8 196.5V389c-.1 8.8-5.4 16.8-13.6 20.1-2.6 1.1-5.4 1.7-8.2 1.7H153.4c-1.5-3.9-3-7.9-4.2-11.9-4.2-13.7-6.3-27.9-6.3-42.2V219.3c-.3-12.3 9.5-22.6 21.8-22.9z" fill="#000" opacity=".1"/><path d="M273.9 196.5v204.4c0 2.8-.6 5.6-1.7 8.2-3.4 8.2-11.3 13.5-20.1 13.6H159c-2-3.9-3.9-7.9-5.6-11.9s-3-7.9-4.2-11.9c-4.2-13.7-6.3-27.9-6.3-42.2V219.3c-.3-12.3 9.5-22.6 21.8-22.9z" fill="#000" opacity=".2"/><path d="M262 196.5v180.6c-.1 12-9.8 21.7-21.8 21.8H149.2c-4.2-13.7-6.3-27.9-6.3-42.2V219.3c-.3-12.3 9.5-22.6 21.8-22.9z" fill="#000" opacity=".2"/><path d="M285.8 134.9v37.5c-2 .1-3.9.2-6 .2-2 0-3.9-.1-6-.2-4-.3-8-.9-11.9-1.9-24.1-5.7-44-22.6-53.6-45.5-1.6-3.8-2.9-7.8-3.8-11.9H264c12 .1 21.7 9.8 21.8 21.8" fill="#000" opacity=".1"/><path d="M273.9 146.8v25.6c-4-.3-8-.9-11.9-1.9-24.1-5.7-44-22.6-53.6-45.5h43.7c12 .1 21.7 9.8 21.8 21.8" fill="#000" opacity=".2"/><path d="M21.8 125h218.3c12.1 0 21.8 9.8 21.8 21.8v218.3c0 12.1-9.8 21.8-21.8 21.8H21.8C9.8 387 0 377.2 0 365.2V146.8c0-12 9.8-21.8 21.8-21.8" fill="url(#msTeamsGrad)"/><path d="M188.4 208.1h-43.6v118.8H117V208.1H73.5V185h114.9z" fill="#fff"/></svg>
+            </span>
+            <span class="app-meta">
+              <span class="app-name">Microsoft Teams</span>
+              <span class="app-scheme">msteams://</span>
+            </span>
+          </button>
+
+          <button type="button" class="app-tile" data-app-key="slack" data-app-name="Slack Huddles" data-app-scheme="slack://" style="--brand-rgb: 46, 182, 125;" role="listitem">
+            <span class="app-logo-well" aria-hidden="true">
+              <svg class="app-logo" viewBox="0 0 512 512"><path d="M107.9 323.6c0 29.7-24 53.8-53.8 53.8S.3 353.4.3 323.6c0-29.7 24-53.8 53.8-53.8h53.8zm26.9 0c0-29.7 24-53.8 53.8-53.8s53.8 24 53.8 53.8V458c0 29.7-24 53.8-53.8 53.8s-53.8-24-53.8-53.8z" fill="#e01e5a"/><path d="M188.6 107.7c-29.7 0-53.8-24-53.8-53.8S158.8.1 188.6.1s53.8 24 53.8 53.8v53.8zm0 27.3c29.7 0 53.8 24 53.8 53.8s-24 53.8-53.8 53.8H53.8C24 242.6 0 218.5 0 188.8S24 135 53.8 135z" fill="#36c5f0"/><path d="M404.1 188.8c0-29.7 24-53.8 53.8-53.8s53.8 24 53.8 53.8-24 53.8-53.8 53.8h-53.8zm-26.9 0c0 29.7-24 53.8-53.8 53.8-29.7 0-53.8-24-53.8-53.8V54c0-29.7 24-53.8 53.8-53.8s53.8 24 53.8 53.8z" fill="#2eb67d"/><path d="M323.4 404.3c29.7 0 53.8 24 53.8 53.8 0 29.7-24 53.8-53.8 53.8-29.7 0-53.8-24-53.8-53.8v-53.8zm0-26.9c-29.7 0-53.8-24-53.8-53.8s24-53.8 53.8-53.8h134.8c29.7 0 53.8 24 53.8 53.8 0 29.7-24 53.8-53.8 53.8z" fill="#ecb22e"/></svg>
+            </span>
+            <span class="app-meta">
+              <span class="app-name">Slack Huddles</span>
+              <span class="app-scheme">slack://</span>
+            </span>
+          </button>
+        </div>
+
+        <p class="apps-disclaimer">Sotto is independent and not affiliated with or endorsed by these products.</p>
+      </div>
+    </section>
+
+    <!-- Proof in Numbers Bento Strip -->
+    <section class="section metrics-section">
+      <div class="wrap">
+        <div class="metrics-grid reveal">
+          <article class="metric-card spotlight">
+            <span class="metric-kicker">Footprint</span>
+            <div class="metric-val">191.8<span class="metric-unit"> KB</span></div>
+            <p class="metric-desc">Raw frontend UI with zero bundler. Reuses your OS WebView instead of shipping Chromium.</p>
+            <div class="metric-compare" aria-label="Frontend size comparison">
+              <div class="mc-row"><span>Sotto</span><div class="mc-bar"><i class="mc-fill-sotto"></i></div><span>0.19 MB</span></div>
+              <div class="mc-row"><span>Electron app</span><div class="mc-bar"><i class="mc-fill-other"></i></div><span>~150 MB+</span></div>
+            </div>
+          </article>
+
+          <article class="metric-card spotlight">
+            <span class="metric-kicker">License</span>
+            <div class="metric-val">$0<span class="metric-unit"> / mo</span></div>
+            <p class="metric-desc">MIT open source forever. No stealth paywalls, no seats, no trials expiring mid-quarter.</p>
+          </article>
+
+          <article class="metric-card spotlight">
+            <span class="metric-kicker">Presence</span>
+            <div class="metric-val">0<span class="metric-unit"> bots</span></div>
+            <p class="metric-desc">Never invites an awkward recording bot to your client call, standup, or team huddle.</p>
+          </article>
+
+          <article class="metric-card spotlight">
+            <span class="metric-kicker">Privacy</span>
+            <div class="metric-val">100%<span class="metric-unit"> local</span></div>
+            <p class="metric-desc">Run offline with Ollama and <code>whisper.cpp</code>, or plug in your own Groq, Gemini, or OpenRouter key.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Open 3-Column Core Craft Strip -->
-    <section class="section">
+    <!-- Elevated 3-Column Core Craft Bento -->
+    <section class="section trio-section">
       <div class="wrap trio">
-        <article class="trio-item reveal">
+        <article class="trio-card spotlight reveal">
           <div class="trio-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><rect x="7" y="8" width="14" height="12" rx="2"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><rect x="7" y="8" width="14" height="12" rx="2"/></svg>
           </div>
           <h3>Out of compatible shares</h3>
           <p>Uses native Win32 <code>WDA_EXCLUDEFROMCAPTURE</code> and Alt+Tab hiding on Windows 10 (2004+) and 11, with honest fallbacks on macOS and Linux.</p>
         </article>
 
-        <article class="trio-item reveal">
+        <article class="trio-card spotlight reveal">
           <div class="trio-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
           </div>
           <h3>Light on modest laptops</h3>
-          <p>Built on Tauri v2 and Rust with 191.8 KB of raw frontend code. Reuses your OS WebView instead of shipping another Chromium browser.</p>
+          <p>Built on Tauri v2 and Rust with 191.8 KB of raw frontend code. Instant startup, silent fans, and virtually zero memory drag during screen shares.</p>
         </article>
 
-        <article class="trio-item reveal">
+        <article class="trio-card spotlight reveal">
           <div class="trio-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           </div>
           <h3>Your notes, your models</h3>
-          <p>Stay 100% offline with Ollama and <code>whisper.cpp</code>, or plug in your own Groq, Gemini, or OpenRouter key. No account and no Sotto cloud.</p>
+          <p>Stay 100% offline with Ollama and <code>whisper.cpp</code>, or bring your own API key. Notes stay inside local storage with no account and no Sotto cloud.</p>
         </article>
       </div>
     </section>
@@ -278,17 +459,19 @@
     <section class="section section-tinted" id="features">
       <div class="wrap">
         <div class="sec-head reveal">
+          <span class="sec-kicker">Interactive walkthrough</span>
           <h2>Designed for the moments during the call.</h2>
-          <p>Click through the three tools people actually use mid-conversation.</p>
+          <p>Click through the three tools people actually reach for mid-conversation.</p>
         </div>
 
         <div class="feature-tabs" role="tablist" aria-label="Sotto feature demos">
+          <span class="ftab-thumb" id="ftabThumb" aria-hidden="true"></span>
           <button type="button" class="ftab active" data-ft="notes" role="tab" aria-selected="true">Notes &amp; Snippets</button>
           <button type="button" class="ftab" data-ft="voice" role="tab" aria-selected="false">Voice Filtering</button>
           <button type="button" class="ftab" data-ft="ai" role="tab" aria-selected="false">Grounded AI</button>
         </div>
 
-        <div class="showcase-card reveal">
+        <div class="showcase-card spotlight reveal">
           <!-- Tab 1: Notes & Snippets -->
           <div class="sc-pane active" id="ftNotes">
             <div class="sc-copy">
@@ -297,13 +480,13 @@
               <div class="snip-row">
                 <span class="snip-lbl">Try a snippet:</span>
                 <button type="button" class="pill-action" data-snip="Action: Send recap email by EOD.">+ Action</button>
-                <button type="button" class="pill-action" data-snip="Decision: Ship v3.2 before Friday.">+ Decision</button>
+                <button type="button" class="pill-action" data-snip="Decision: Ship v3.3 before Friday.">+ Decision</button>
                 <button type="button" class="pill-action" data-snip="Follow-up: Check Windows 10 2004 fallback.">+ Follow-up</button>
               </div>
             </div>
             <div class="sc-demo">
               <div class="sc-demo-bar">
-                <span>Weekly Sync.md</span>
+                <span class="sc-win-title"><i class="sc-dots" aria-hidden="true"></i>Weekly Sync.md</span>
                 <button type="button" class="mini-link" id="toggleMdBtn">View raw .md</button>
               </div>
               <pre class="sc-note-box" id="snippetPreview">[10:12] Reviewed rollout timeline with Maya.
@@ -323,7 +506,7 @@
             </div>
             <div class="sc-demo">
               <div class="sc-demo-bar">
-                <span id="vfBarLabel">4 noisy clips skipped</span>
+                <span id="vfBarLabel">3 noisy clips skipped</span>
                 <span class="hp-ok">RMS trim on</span>
               </div>
               <ul class="vf-list" id="vfList">
@@ -365,6 +548,7 @@
     <section class="section" id="compare">
       <div class="wrap">
         <div class="sec-head reveal">
+          <span class="sec-kicker">Why Sotto</span>
           <h2>Built for real notes, not stealth paywalls.</h2>
           <p>Some tools lock screen-share hiding behind expensive subscriptions and store your screen in their cloud. Sotto takes the opposite route.</p>
         </div>
@@ -374,7 +558,13 @@
             <thead>
               <tr>
                 <th></th>
-                <th class="is-sotto">Sotto</th>
+                <th class="is-sotto">
+                  <span class="cmp-brand">
+                    <img src="assets/sotto-mark.svg" alt="" class="mark-light" width="18" height="18">
+                    <img src="assets/sotto-mark-dark.svg" alt="" class="mark-dark" width="18" height="18">
+                    Sotto
+                  </span>
+                </th>
                 <th>Stealth SaaS tiers</th>
                 <th>Cloud call bots</th>
               </tr>
@@ -382,31 +572,31 @@
             <tbody>
               <tr>
                 <td>Price &amp; license</td>
-                <td class="is-sotto">Free, MIT open source</td>
+                <td class="is-sotto"><span class="cmp-check" aria-hidden="true">✓</span> Free, MIT open source</td>
                 <td>Often $100 to $149/mo</td>
                 <td>Per-seat subscription</td>
               </tr>
               <tr>
                 <td>Screen-share hiding</td>
-                <td class="is-sotto">Included free on Windows</td>
+                <td class="is-sotto"><span class="cmp-check" aria-hidden="true">✓</span> Included free on Windows</td>
                 <td>Gated to top tier</td>
                 <td>Bot joins visibly</td>
               </tr>
               <tr>
                 <td>Where notes live</td>
-                <td class="is-sotto">Your device, no account</td>
+                <td class="is-sotto"><span class="cmp-check" aria-hidden="true">✓</span> Your device, no account</td>
                 <td>Vendor cloud storage</td>
                 <td>Vendor cloud storage</td>
               </tr>
               <tr>
                 <td>Offline AI &amp; voice</td>
-                <td class="is-sotto">Ollama &amp; whisper.cpp</td>
+                <td class="is-sotto"><span class="cmp-check" aria-hidden="true">✓</span> Ollama &amp; whisper.cpp</td>
                 <td>Usually cloud-only</td>
                 <td>Cloud-only</td>
               </tr>
               <tr>
                 <td>Footprint</td>
-                <td class="is-sotto">191.8 KB raw UI (Tauri v2)</td>
+                <td class="is-sotto"><span class="cmp-check" aria-hidden="true">✓</span> 191.8 KB raw UI (Tauri v2)</td>
                 <td>Heavier desktop wrapper</td>
                 <td>Remote browser bot</td>
               </tr>
@@ -415,11 +605,11 @@
         </div>
 
         <div class="fit-row reveal">
-          <div class="fit-col">
+          <div class="fit-card">
             <span class="fit-label fit-good">Good fit</span>
             <p>Engineers, freelancers, and remote teams taking honest, private notes on standups and client calls with consent.</p>
           </div>
-          <div class="fit-col">
+          <div class="fit-card">
             <span class="fit-label fit-no">Not for</span>
             <p>Cheating proctored exams, breaking interview rules or NDAs, or covertly recording people without permission.</p>
           </div>
@@ -432,6 +622,7 @@
       <div class="wrap">
         <div class="sec-head dl-head reveal">
           <div>
+            <span class="sec-kicker">Install natively</span>
             <h2>Download Sotto</h2>
             <p>Native desktop installers built automatically from source on GitHub Actions.</p>
           </div>
@@ -441,34 +632,52 @@
         <p class="rel-note hidden" id="releaseBanner"></p>
 
         <div class="dl-grid reveal">
-          <article class="dl-card" data-os="windows">
+          <article class="dl-card spotlight" data-os="windows">
+            <span class="rec-tag" hidden>Detected for you</span>
             <div class="dl-top">
-              <h3>Windows</h3>
+              <div class="dl-os-title">
+                <span class="os-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M2 3.5L10.5 2.3v8.9H2V3.5zm9.7-1.4L22 .6v10.6H11.7V2.1zM2 12.6h8.5v8.9L2 20.3v-7.7zm9.7 0H22v10.6l-10.3-1.5v-9.1z"/></svg>
+                </span>
+                <h3>Windows</h3>
+              </div>
               <span class="os-chip chip-green">Full shield</span>
             </div>
             <p class="dl-sub">Windows 10 (2004+) &amp; 11 · x64</p>
             <p class="dl-body">Excludes compatible screen shares and hides from Alt+Tab.</p>
             <div class="dl-btns">
-              <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-primary btn-sm btn-full dl-link" data-asset="nsis" data-label="Setup (.exe)" target="_blank" rel="noopener noreferrer">Download Setup (.exe)</a>
+              <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-primary btn-sm btn-full btn-sheen dl-link" data-asset="nsis" data-label="Setup (.exe)" target="_blank" rel="noopener noreferrer">Download Setup (.exe)</a>
               <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-quiet btn-sm btn-full dl-link" data-asset="msi" data-label=".msi" target="_blank" rel="noopener noreferrer">Download .msi</a>
             </div>
           </article>
 
-          <article class="dl-card" data-os="macos-arm">
+          <article class="dl-card spotlight" data-os="macos-arm">
+            <span class="rec-tag" hidden>Detected for you</span>
             <div class="dl-top">
-              <h3>macOS (Apple Silicon)</h3>
+              <div class="dl-os-title">
+                <span class="os-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+                </span>
+                <h3>macOS</h3>
+              </div>
               <span class="os-chip chip-amber">Partial</span>
             </div>
-            <p class="dl-sub">M1 to M4 · arm64</p>
+            <p class="dl-sub">Apple Silicon (M1–M4) · arm64</p>
             <p class="dl-body">Uses <code>NSWindowSharingNone</code>; varies by ScreenCaptureKit client.</p>
             <div class="dl-btns">
               <a href="https://github.com/ZRayce/sotto/releases" class="btn btn-secondary btn-sm btn-full dl-link" data-asset="mac-arm" data-label=".dmg (arm64)" target="_blank" rel="noopener noreferrer">Download .dmg</a>
             </div>
           </article>
 
-          <article class="dl-card" data-os="macos-intel">
+          <article class="dl-card spotlight" data-os="macos-intel">
+            <span class="rec-tag" hidden>Detected for you</span>
             <div class="dl-top">
-              <h3>macOS (Intel)</h3>
+              <div class="dl-os-title">
+                <span class="os-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+                </span>
+                <h3>macOS Intel</h3>
+              </div>
               <span class="os-chip chip-amber">Partial</span>
             </div>
             <p class="dl-sub">Intel Macs · x86_64</p>
@@ -478,9 +687,15 @@
             </div>
           </article>
 
-          <article class="dl-card" data-os="linux">
+          <article class="dl-card spotlight" data-os="linux">
+            <span class="rec-tag" hidden>Detected for you</span>
             <div class="dl-top">
-              <h3>Linux</h3>
+              <div class="dl-os-title">
+                <span class="os-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg>
+                </span>
+                <h3>Linux</h3>
+              </div>
               <span class="os-chip chip-muted">No shield</span>
             </div>
             <p class="dl-sub">x86_64 · AppImage &amp; .deb</p>
@@ -548,10 +763,11 @@
       </div>
     </section>
 
-    <!-- Shortcuts + Expandable Developer Specs (keeps page calm for normal users!) -->
+    <!-- Shortcuts + Expandable Developer Specs -->
     <section class="section" id="details">
       <div class="wrap">
         <div class="sec-head reveal">
+          <span class="sec-kicker">Muscle memory</span>
           <h2>Keyboard first. Inspectable underneath.</h2>
         </div>
 
@@ -651,6 +867,7 @@ strip = true</code></pre>
     <section class="section section-tinted" id="faq">
       <div class="wrap faq-wrap">
         <div class="sec-head reveal">
+          <span class="sec-kicker">Transparency</span>
           <h2>Questions &amp; honest limits</h2>
         </div>
         <div class="faq-list reveal">
@@ -678,14 +895,26 @@ strip = true</code></pre>
       </div>
     </section>
 
-    <!-- Final Calm CTA -->
+    <!-- Final Editorial CTA Card -->
     <section class="section">
-      <div class="wrap final-cta reveal">
-        <h2>Try Sotto on your next call.</h2>
-        <p>Install the native app or test the full interface right in your browser.</p>
-        <div class="hero-ctas">
-          <a href="#download" class="btn btn-primary btn-lg" id="bottomDownloadBtn">Download Sotto</a>
-          <a href="/demo" class="btn btn-secondary btn-lg" id="bottomDemoLink">Open Browser Demo</a>
+      <div class="wrap">
+        <div class="final-cta-card spotlight reveal">
+          <div class="cta-mark-bg" aria-hidden="true">
+            <img src="assets/sotto-mark.svg" alt="" class="mark-light" width="160" height="160">
+            <img src="assets/sotto-mark-dark.svg" alt="" class="mark-dark" width="160" height="160">
+          </div>
+          <span class="sec-kicker">Ready in 30 seconds</span>
+          <h2>Try Sotto on your next call.</h2>
+          <p>Install the native desktop overlay or test the full interface right in your browser, with zero signup required.</p>
+          <div class="hero-ctas">
+            <a href="#download" class="btn btn-primary btn-lg btn-sheen" id="bottomDownloadBtn">
+              <span class="btn-os-icon" id="bottomOsIcon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+              </span>
+              <span id="bottomDownloadLabel">Download Sotto</span>
+            </a>
+            <a href="/demo" class="btn btn-secondary btn-lg" id="bottomDemoLink">Open Browser Demo</a>
+          </div>
         </div>
       </div>
     </section>
@@ -711,22 +940,60 @@ strip = true</code></pre>
     </div>
   </footer>
 
-  <!-- Tasteful, witty, non-blocking 15s corner note card -->
+  <!-- Redesigned frosted-glass 15s corner ad card -->
   <aside class="corner-note" id="cornerNote" role="dialog" aria-modal="false" aria-labelledby="cnTitle" aria-hidden="true">
+    <div class="cn-accent-line" aria-hidden="true"></div>
     <div class="cn-top">
-      <span>Quick interruption</span>
+      <span class="cn-top-brand">
+        <img src="assets/sotto-mark.svg" alt="" class="mark-light" width="16" height="16">
+        <img src="assets/sotto-mark-dark.svg" alt="" class="mark-dark" width="16" height="16">
+        <span>A quick aside</span>
+      </span>
       <button type="button" class="cn-close" id="cnCloseBtn" aria-label="Close note">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <img src="assets/sotto-bot-ad-light.png" alt="Illustration comparing a heavy 1.4 GB meeting bot crushing an 8 GB laptop against a lightweight Sotto window" width="640" height="290" loading="lazy" class="cn-art cn-art-light">
-    <img src="assets/sotto-bot-ad-dark.png" alt="Illustration comparing a heavy 1.4 GB meeting bot crushing an 8 GB laptop against a lightweight Sotto window" width="640" height="290" loading="lazy" class="cn-art cn-art-dark">
+
+    <div class="cn-stage" aria-label="Visual comparison between a typical 1.4 GB meeting bot app and Sotto at 191.8 KB">
+      <div class="cn-pane cn-pane-other">
+        <div class="cn-pane-head">
+          <svg class="cn-fan" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/>
+            <circle cx="12" cy="12" r="1.4" fill="currentColor"/>
+          </svg>
+          <span>Meeting Bot #4</span>
+        </div>
+        <div class="cn-stat cn-stat-heavy">1.4 GB<span>RAM</span></div>
+        <div class="cn-meter" aria-hidden="true"><i class="cn-meter-heavy"></i></div>
+        <div class="cn-meta-row">
+          <span>$149 / mo</span>
+          <span class="cn-quote">&ldquo;Joining call…&rdquo;</span>
+        </div>
+      </div>
+
+      <span class="cn-vs" aria-hidden="true">vs</span>
+
+      <div class="cn-pane cn-pane-sotto">
+        <div class="cn-pane-head">
+          <span class="cn-dot" aria-hidden="true"></span>
+          <span>Sotto v3.3</span>
+        </div>
+        <div class="cn-stat cn-stat-light">191.8 KB<span>UI</span></div>
+        <div class="cn-meter" aria-hidden="true"><i class="cn-meter-light"></i></div>
+        <div class="cn-meta-row">
+          <span class="cn-free">Free · MIT</span>
+          <span>Zero bots</span>
+        </div>
+      </div>
+    </div>
+
     <div class="cn-body">
       <h3 id="cnTitle">Still scrolling? Your laptop fan says hi.</h3>
-      <p id="cnCopy">While you read this, an Electron overlay quietly borrowed 1.4 GB of RAM and invited a bot to your standup. Sotto skips both.</p>
+      <p id="cnCopy">While you read this, a typical Electron call overlay borrowed 1.4 GB of RAM and invited a bot to your standup. Sotto skips both.</p>
       <div class="cn-actions">
-        <a href="/demo" class="btn btn-primary btn-sm" id="cnDemoLink">Try the demo</a>
-        <button type="button" class="btn btn-quiet btn-sm" id="cnDismissBtn">Dismiss</button>
+        <a href="/demo" class="btn btn-primary btn-sm btn-sheen" id="cnDemoLink">Try the demo</a>
+        <a href="#download" class="btn btn-secondary btn-sm" id="cnDownloadLink">Download</a>
+        <button type="button" class="btn btn-quiet btn-sm cn-dismiss" id="cnDismissBtn">Dismiss</button>
       </div>
     </div>
   </aside>

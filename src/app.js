@@ -1,4 +1,4 @@
-/* Sotto v3.2.0 - Main UI Controller (Zero-bloat vanilla JS) */
+/* Sotto v3.3.0 - Main UI Controller (Zero-bloat vanilla JS) */
 (function () {
   const isTauri = Boolean(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.window);
   const tauriCore = isTauri ? window.__TAURI__.core : null;

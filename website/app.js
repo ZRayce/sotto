@@ -1,7 +1,7 @@
 (function () {
   document.documentElement.classList.add("js-ready");
 
-  const cfg = window.SOTTO_SITE_CONFIG || { version: "3.2.0", githubRepo: "ZRayce/sotto", demoPath: "/demo" };
+  const cfg = window.SOTTO_SITE_CONFIG || { version: "3.3.0", githubRepo: "ZRayce/sotto", demoPath: "/demo" };
   const repoUrl = `https://github.com/${cfg.githubRepo}`;
   const releasesPage = `${repoUrl}/releases`;
   const sourceZip = `${repoUrl}/archive/refs/heads/main.zip`;
@@ -27,11 +27,96 @@
   const secLink = document.getElementById("footerSecurityLink");
   if (secLink) secLink.href = `${repoUrl}/blob/main/docs/SECURITY.md`;
 
+  /* =================================================================
+     Bespoke Sotto Loading Screen Choreography
+     ================================================================= */
+  const loader = document.getElementById("sottoLoader");
+  const loaderBar = document.getElementById("loaderBar");
+  const loaderStatus = document.getElementById("loaderStatus");
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let loaderDone = false;
+
+  function finishLoader() {
+    if (loaderDone) return;
+    loaderDone = true;
+    document.body.classList.remove("is-loading");
+    document.body.classList.add("site-ready");
+    if (loader) {
+      loader.classList.add("is-leaving");
+      setTimeout(() => { loader.remove(); }, 620);
+    }
+    requestAnimationFrame(() => updateFeatureThumb());
+  }
+
+  if (loader) {
+    document.body.classList.add("is-loading");
+    if (prefersReducedMotion) {
+      setTimeout(finishLoader, 160);
+    } else {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => loaderBar?.classList.add("is-running"));
+      });
+      const statusTimer = setTimeout(() => {
+        if (loaderStatus && !loaderDone) loaderStatus.textContent = "Ready in quiet mode";
+      }, 480);
+      const dismissTimer = setTimeout(finishLoader, 960);
+      const safetyTimer = setTimeout(finishLoader, 1750);
+
+      const skipLoader = () => {
+        clearTimeout(statusTimer);
+        clearTimeout(dismissTimer);
+        clearTimeout(safetyTimer);
+        finishLoader();
+      };
+      loader.addEventListener("click", skipLoader, { once: true });
+      document.addEventListener("keydown", skipLoader, { once: true });
+    }
+  } else {
+    document.body.classList.add("site-ready");
+  }
+
+  /* =================================================================
+     Header scroll state & active nav tracking
+     ================================================================= */
   const header = document.getElementById("siteHeader");
   window.addEventListener("scroll", () => {
     header?.classList.toggle("scrolled", window.scrollY > 12);
   }, { passive: true });
 
+  const navLinks = Array.from(document.querySelectorAll(".nav a[data-nav]"));
+  if ("IntersectionObserver" in window && navLinks.length) {
+    const sections = navLinks.map((a) => document.getElementById(a.dataset.nav)).filter(Boolean);
+    const navObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          navLinks.forEach((a) => a.classList.toggle("active", a.dataset.nav === entry.target.id));
+        }
+      });
+    }, { rootMargin: "-38% 0px -52% 0px", threshold: 0 });
+    sections.forEach((sec) => navObs.observe(sec));
+  }
+
+  /* =================================================================
+     Cursor Spotlight on Bento Cards (GPU/CSS var only, fine pointers)
+     ================================================================= */
+  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll(".spotlight").forEach((card) => {
+      let raf = null;
+      card.addEventListener("pointermove", (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
+          card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
+          raf = null;
+        });
+      });
+    });
+  }
+
+  /* =================================================================
+     Toast Notification
+     ================================================================= */
   const toastEl = document.getElementById("siteToast");
   let toastTimer = null;
   function showToast(msg) {
@@ -39,10 +124,12 @@
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
-  // Theme switcher
+  /* =================================================================
+     Theme Switcher
+     ================================================================= */
   const THEME_KEY = "sotto.site.theme";
   const savedTheme = localStorage.getItem(THEME_KEY);
   if (savedTheme === "light" || savedTheme === "dark") {
@@ -67,31 +154,34 @@
     syncStageToTheme(next);
   });
 
-  // Day/Night studio wallpaper toggle
   document.querySelectorAll("[data-wp]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const isNight = btn.dataset.wp === "night";
-      syncStageToTheme(isNight ? "dark" : "light");
+      syncStageToTheme(btn.dataset.wp === "night" ? "dark" : "light");
     });
   });
 
-  // Scroll reveals
+  /* =================================================================
+     Scroll Reveals
+     ================================================================= */
   const reveals = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const obs = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add("in-view"); obs.unobserve(e.target); }
       });
-    }, { threshold: 0.1 });
+    }, { threshold: 0.08 });
     reveals.forEach((el) => obs.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("in-view"));
   }
 
-  // Split-curtain capture preview (drag handle + 3-way buttons)
+  /* =================================================================
+     Split-Curtain Capture Preview
+     ================================================================= */
   const splitHandle = document.getElementById("splitHandle");
   const stageSurface = document.querySelector(".stage-surface");
   const stageTip = document.getElementById("stageTip");
+  const splitBtnHint = document.querySelector(".seg-btn-hint");
   let interacting = false;
 
   function setSplitPct(pct, activeView) {
@@ -101,11 +191,12 @@
     stageFrame?.classList.toggle("mobile-shared", clamped < 25);
     if (activeView) {
       document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === activeView));
+      if (activeView !== "local") splitBtnHint?.classList.add("explored");
     }
     if (stageTip) {
       if (clamped < 5) stageTip.textContent = "Shared screen capture: compatible Windows shares omit Sotto completely.";
       else if (clamped < 98) stageTip.textContent = "Drag the blue handle left or right to compare your view against the shared capture.";
-      else stageTip.innerHTML = "Try typing a note, clicking <strong>+ Time</strong>, or switching to <strong>Split compare</strong>.";
+      else stageTip.innerHTML = "Try typing a note, clicking <strong>+ Time</strong>, or switching to <strong>Split compare</strong> to see capture exclusion.";
     }
   }
 
@@ -141,7 +232,9 @@
     splitHandle.addEventListener("pointercancel", stopSplit);
   }
 
-  // Live interactive Sotto glass window inside hero
+  /* =================================================================
+     Live Interactive Sotto Glass Window inside Hero
+     ================================================================= */
   const hudWindow = document.getElementById("hudWindow");
   document.getElementById("hudMinBtn")?.addEventListener("click", () => {
     hudWindow?.classList.remove("mode-panel");
@@ -203,8 +296,7 @@
       if (aiBadge) aiBadge.textContent = "Empty note";
       return;
     }
-    const bullets = lines.slice(0, 3).map((l) => `- ${l}`).join("\n");
-    aiOut.textContent = bullets;
+    aiOut.textContent = lines.slice(0, 3).map((l) => `- ${l}`).join("\n");
     if (aiBadge) aiBadge.textContent = "Verified in note";
   }
   document.getElementById("quickSumBtn")?.addEventListener("click", () => switchHpTab("ai"));
@@ -222,19 +314,57 @@
     }
   });
 
-  // Interactive 3-Tab Feature Showcase
-  document.querySelectorAll(".ftab").forEach((btn) => {
+  /* =================================================================
+     Interactive Compatible App Logo Dock -> syncs with Hero Call tab!
+     ================================================================= */
+  const appTiles = document.querySelectorAll(".app-tile");
+  appTiles.forEach((tile) => {
+    tile.addEventListener("click", () => {
+      const key = tile.dataset.appKey;
+      const name = tile.dataset.appName;
+      const scheme = tile.dataset.appScheme;
+      appTiles.forEach((t) => t.classList.toggle("is-active", t === tile));
+
+      // Open the hero Call panel & highlight that exact native launcher row
+      if (hudWindow) {
+        hudWindow.classList.remove("mode-pill");
+        hudWindow.classList.add("mode-panel");
+      }
+      setSplitPct(100, "local");
+      switchHpTab("call");
+      document.querySelectorAll("[data-hp-app]").forEach((row) => {
+        row.classList.toggle("is-highlighted", row.dataset.hpApp === key);
+      });
+      showToast(`${name} · Native launcher ${scheme} (no call bot)`);
+    });
+  });
+
+  /* =================================================================
+     Interactive 3-Tab Feature Showcase (with sliding pill thumb)
+     ================================================================= */
+  const ftabButtons = Array.from(document.querySelectorAll(".ftab"));
+  const ftabThumb = document.getElementById("ftabThumb");
+  function updateFeatureThumb() {
+    const active = ftabButtons.find((b) => b.classList.contains("active"));
+    if (!active || !ftabThumb) return;
+    ftabThumb.style.width = `${active.offsetWidth}px`;
+    ftabThumb.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+  }
+  ftabButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".ftab").forEach((b) => {
+      ftabButtons.forEach((b) => {
         const on = b === btn;
         b.classList.toggle("active", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
+      updateFeatureThumb();
       document.querySelectorAll(".sc-pane").forEach((p) => p.classList.remove("active"));
       const k = btn.dataset.ft;
       document.getElementById(`ft${k.charAt(0).toUpperCase()}${k.slice(1)}`)?.classList.add("active");
     });
   });
+  window.addEventListener("resize", updateFeatureThumb, { passive: true });
+  requestAnimationFrame(updateFeatureThumb);
 
   const snipBox = document.getElementById("snippetPreview");
   const toggleMdBtn = document.getElementById("toggleMdBtn");
@@ -270,7 +400,7 @@
       const showRaw = btn.dataset.vf === "raw";
       document.querySelectorAll("#vfList .vf-drop").forEach((li) => { li.hidden = !showRaw; });
       const lbl = document.getElementById("vfBarLabel");
-      if (lbl) lbl.textContent = showRaw ? "Showing 3 filtered-out junk clips" : "4 noisy clips skipped";
+      if (lbl) lbl.textContent = showRaw ? "Showing 3 filtered-out junk clips" : "3 noisy clips skipped";
     });
   });
 
@@ -318,7 +448,9 @@
     });
   });
 
-  // Tasteful 15s corner note card (session-scoped, pauses on hidden tab or interaction)
+  /* =================================================================
+     15s Corner Note Card
+     ================================================================= */
   const AD_KEY = "sotto.site.noteDismissed";
   const cn = document.getElementById("cornerNote");
   const cnTitle = document.getElementById("cnTitle");
@@ -326,11 +458,15 @@
   const notes = [
     {
       title: "Still scrolling? Your laptop fan says hi.",
-      copy: "While you read this, an Electron overlay quietly borrowed 1.4 GB of RAM and invited a bot to your standup. Sotto skips both."
+      copy: "While you read this, a typical Electron call overlay borrowed 1.4 GB of RAM and invited a bot to your standup. Sotto skips both."
     },
     {
       title: "Hiding a window shouldn't cost $149 a month.",
       copy: "That's a real subscription price out there for a floating sticky note. Sotto is 191.8 KB raw UI and MIT licensed."
+    },
+    {
+      title: "No bot is typing \"joining call…\" right now.",
+      copy: "Try the live frosted-glass interface straight in your browser. Zero account, zero install needed."
     }
   ];
   function showCornerNote() {
@@ -349,6 +485,7 @@
   }
   document.getElementById("cnCloseBtn")?.addEventListener("click", () => hideCornerNote(true));
   document.getElementById("cnDismissBtn")?.addEventListener("click", () => hideCornerNote(true));
+  document.getElementById("cnDownloadLink")?.addEventListener("click", () => hideCornerNote(false));
   document.getElementById("replayAdBtn")?.addEventListener("click", showCornerNote);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && cn?.classList.contains("show")) hideCornerNote(true);
@@ -359,16 +496,24 @@
   if (!dismissed) {
     let dwell = 0;
     const t = setInterval(() => {
-      if (document.visibilityState === "visible" && !interacting) dwell += 500;
+      if (document.visibilityState === "visible" && !interacting && loaderDone) dwell += 500;
       if (dwell >= 15000) { clearInterval(t); showCornerNote(); }
     }, 500);
   }
 
-  // OS detection + GitHub Releases lookup
+  /* =================================================================
+     OS Detection (with real OS icons) + GitHub Releases Lookup
+     ================================================================= */
+  const OS_ICONS = {
+    windows: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M2 3.5L10.5 2.3v8.9H2V3.5zm9.7-1.4L22 .6v10.6H11.7V2.1zM2 12.6h8.5v8.9L2 20.3v-7.7zm9.7 0H22v10.6l-10.3-1.5v-9.1z"/></svg>',
+    mac: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>',
+    linux: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>'
+  };
+
   async function detectOS() {
     const ua = navigator.userAgent.toLowerCase();
     const plat = (navigator.platform || "").toLowerCase();
-    if (ua.includes("win")) return { key: "windows", label: "Download for Windows", asset: "nsis" };
+    if (ua.includes("win")) return { key: "windows", label: "Download for Windows", asset: "nsis", icon: OS_ICONS.windows };
     if (ua.includes("mac") || plat.includes("mac")) {
       let key = "macos-arm";
       try {
@@ -377,10 +522,10 @@
           if (info.architecture === "x86") key = "macos-intel";
         }
       } catch (_) {}
-      return { key, label: "Download for macOS", asset: key === "macos-intel" ? "mac-intel" : "mac-arm" };
+      return { key, label: "Download for macOS", asset: key === "macos-intel" ? "mac-intel" : "mac-arm", icon: OS_ICONS.mac };
     }
-    if (ua.includes("linux")) return { key: "linux", label: "Download for Linux", asset: "appimage" };
-    return { key: null, label: "Download Sotto", asset: null };
+    if (ua.includes("linux")) return { key: "linux", label: "Download for Linux", asset: "appimage", icon: OS_ICONS.linux };
+    return { key: null, label: "Download Sotto", asset: null, icon: null };
   }
 
   document.querySelectorAll(".dl-link").forEach((a) => {
@@ -393,14 +538,31 @@
   async function init() {
     const detected = await detectOS();
     if (detected.key) {
+      document.querySelectorAll(".dl-card .dl-link.btn-primary").forEach((el) => {
+        el.classList.remove("btn-primary", "btn-sheen");
+        el.classList.add("btn-secondary");
+      });
       const card = document.querySelector(`.dl-card[data-os="${detected.key}"]`);
       if (card) {
         card.classList.add("recommended");
+        const recTag = card.querySelector(".rec-tag");
+        if (recTag) recTag.hidden = false;
         const first = card.querySelector(".dl-link");
-        if (first) { first.classList.remove("btn-secondary"); first.classList.add("btn-primary"); }
+        if (first) {
+          first.classList.remove("btn-secondary");
+          first.classList.add("btn-primary", "btn-sheen");
+        }
       }
-      const lbl = document.getElementById("primaryDownloadLabel");
-      if (lbl) lbl.textContent = detected.label;
+      ["primaryDownloadLabel", "bottomDownloadLabel"].forEach((id) => {
+        const lbl = document.getElementById(id);
+        if (lbl) lbl.textContent = detected.label;
+      });
+      if (detected.icon) {
+        ["primaryOsIcon", "bottomOsIcon"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = detected.icon;
+        });
+      }
       if (detected.key === "windows") selectInstallTab("win");
       else if (detected.key.startsWith("macos")) selectInstallTab("mac");
       else if (detected.key === "linux") selectInstallTab("linux");
@@ -423,8 +585,10 @@
       if (rel.tag_name) {
         if (pill) { pill.textContent = `${rel.tag_name} live`; pill.classList.add("is-live"); }
         const d = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+        const eyebrowText = document.getElementById("heroEyebrowText");
+        if (eyebrowText) eyebrowText.textContent = `${rel.tag_name} live · Open source MIT · Zero meeting bots`;
         const meta = document.getElementById("releaseMetaNote");
-        if (meta) meta.textContent = `${rel.tag_name}${d ? " · " + d : ""} · Free & MIT · Windows, macOS, and Linux`;
+        if (meta && d) meta.textContent = `Released ${d} (MIT)`;
       }
       const matchAsset = (k) => {
         if (k === "nsis") return assets.find((x) => /-setup\.exe$/i.test(x.name));
@@ -445,8 +609,10 @@
       });
       const topHit = detected.asset ? matchAsset(detected.asset) : null;
       if (topHit?.browser_download_url) {
-        const btn = document.getElementById("primaryDownloadBtn");
-        if (btn) btn.href = topHit.browser_download_url;
+        ["primaryDownloadBtn", "bottomDownloadBtn"].forEach((id) => {
+          const btn = document.getElementById(id);
+          if (btn) btn.href = topHit.browser_download_url;
+        });
       }
     } catch (_) {
       if (pill) pill.textContent = "See GitHub Releases";
