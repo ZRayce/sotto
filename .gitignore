@@ -7,3 +7,11 @@ src-tauri/gen
 Thumbs.db
 public/
 .vercel
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+models/*.bin
