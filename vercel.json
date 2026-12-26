@@ -1,19 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "buildCommand": "node scripts/build-vercel.mjs",
   "outputDirectory": "public",
   "installCommand": "echo Skipping npm install for static landing page build",
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    {
-      "source": "/demo/",
-      "destination": "/demo"
-    },
-    {
-      "source": "/demo/index.html",
-      "destination": "/demo"
-    },
     {
       "source": "/demo/:path+",
       "destination": "/demo-app/:path+"

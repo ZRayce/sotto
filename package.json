@@ -1,8 +1,8 @@
 {
   "name": "sotto",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
-  "description": "Sotto v3.2: lightweight Rust + Tauri v2 desktop call companion with grounded Local/Cloud AI, filtered Whisper/Speech notes, capture-aware overlay, Vercel download site, and launch marketing kit.",
+  "description": "Sotto v3.3: lightweight Rust + Tauri v2 desktop call companion with grounded Local/Cloud AI, filtered Whisper/Speech notes, capture-aware overlay, Vercel download site, and launch marketing kit.",
   "license": "MIT",
   "scripts": {
     "tauri": "tauri",
